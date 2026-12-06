@@ -1,18 +1,39 @@
 # TLW Kids Reports
 
-Ferramenta para a **TLW – The Learning Way** (escola de imersão em inglês na Educação Infantil, do Daniel Adour, irmão do William) gerar automaticamente os **Kids Reports** semestrais e os **certificados de conclusão de módulo**, que hoje são montados à mão no Word.
+Ferramenta para a **TLW – The Learning Way** (escola de imersão em inglês na Educação Infantil, do Daniel Adour, irmão do William) gerar os **Kids Reports** semestrais e os **certificados de conclusão de módulo**, que hoje são montados à mão no Word.
 
-Projeto da Prismas. Stakeholder: William Lucas. Usuário final: Daniel Adour e as teachers da TLW.
+Stakeholder: William Lucas. Usuários: Daniel Adour (monta e revisa) e as teachers da TLW (preenchem e escrevem).
 
-## O problema
+## Status e decisões (dez/2026)
 
-- Cada aluno recebe, a cada semestre, um Kids Report (.docx → PDF, ~11 páginas) e um certificado.
-- Quase tudo o que é personalizado entra no Word **como print**: as tabelas da BNCC com marcações I/D/C, os checklists (características pessoais, entendimento do idioma, produção sonora) e o gráfico de horas. A única tabela "de verdade" é a de Temas e Atividades.
-- O gráfico vem de uma planilha Excel com **83 abas (uma por aluno)**, fórmulas e intervalos ajustados à mão. O próprio Daniel não lembra mais como montou.
-- Isso gera erros de copiar e colar. No relatório do Gabriel, por exemplo, uma seção diz "da aluna".
-- O que ele quer: atualizar os relatórios de forma automática **sem perder a profundidade**, porque é pelo relatório que os pais acompanham as dinâmicas, as atividades, o comportamento, a participação e os resultados.
+- **É uma ajuda do William ao irmão, não um projeto pago da Prismas.** Tudo deve ter o menor custo de infraestrutura e de manutenção possível, e nada que o William precise ficar operando depois.
+- **Arquitetura enxuta:** um app Next.js só (App Router, com server actions ou route handlers), Postgres com Prisma e o PDF gerado numa rota com Playwright/Chromium. Deploy no Railway, num serviço só, mais o banco. **Sem** monorepo, worker, fila, S3 ou analytics no MVP. As regras de negócio ficam num módulo puro de TypeScript, com testes (Vitest). Qualquer peça a mais precisa de justificativa ao William.
+- **IA:** começar por um modelo menor e mais barato, com o modelo numa variável de ambiente, e só subir se a qualidade não servir. Anonimizar (o aluno vai como `[ALUNO]`, sem sobrenome nem escola) e enviar o mínimo de dados.
+- **Autenticação:** a mais simples possível para poucos usuários (link mágico por e-mail ou login com Google). Dois papéis bastam: coordenação e teacher.
+- **MVP aprovado:** "uma turma, um semestre, do preenchimento ao PDF", com piloto de uma teacher. Inclui as checagens automáticas de nome, gênero, semestre e módulo antes de aprovar o texto.
+- **Prazo:** o alvo são os relatórios de **julho de 2027**. O William viaja de **23/04 a 12/05/2027**, então a validação com o Daniel e com a teacher piloto tem que acontecer **até meados de abril**, e o protótipo das telas antes disso.
+- **Validar com uma teacher cedo:** o plano depende de elas aceitarem preencher num sistema novo. O protótipo da ficha do aluno deve ser mostrado a uma teacher, não só ao Daniel.
+- Os tempos por etapa em `docs/diagnostico-e-proposta.md` são **hipóteses internas**. Não use esses números como argumento com o Daniel; as respostas dele substituem a tabela.
 
-> **Leia também `docs/conversas-daniel.md`**: os textos e as transcrições de todos os áudios do Daniel, na íntegra. Atenção: o protótipo atual automatiza só a montagem visual (capa, cubo, gráfico e certificado), e o William observou que **não é aí que o Daniel gasta tempo**. O mais provável é que o tempo vá para o conteúdo por aluno (marcações BNCC, checklists e Avaliação Geral). Confirme com o William antes de priorizar.
+## Diagnóstico (resumo)
+
+O diagnóstico completo, a proposta de produto e o MVP estão em **`docs/diagnostico-e-proposta.md`**. Leia também **`docs/conversas-daniel.md`**, com as mensagens e as transcrições dos áudios do Daniel, na íntegra.
+
+- O relatório tem ~11 páginas: capa, gráfico, direitos e campos da BNCC (texto fixo), características pessoais, 5 tabelas BNCC (32 itens I/D/C), entendimento do idioma, produção sonora, Temas e Atividades, Avaliação Geral e assinaturas. O certificado é um arquivo à parte.
+- Quase tudo o que é personalizado entra no Word **como print**: as tabelas da BNCC, os checklists e o gráfico. O gráfico vem de uma planilha com **83 abas (uma por aluno)** que o próprio Daniel não lembra mais como montou.
+- **O gargalo está no conteúdo individual**, não no layout. A capa, o gráfico e o certificado (o que o protótipo já resolve) ficam na última etapa do produto.
+- **Dois papéis (hipótese aprovada):** o Daniel **monta** ("eu os faço por etapas, começo pela capa", "atualizo no Excel, faço o print e colo") e as teachers **escrevem** a Avaliação Geral. Para as teachers, a dor é escrever. Para o Daniel, é montar, principalmente os prints da BNCC e dos checklists. A resposta do Daniel às perguntas 1 e 2 (abaixo) decide a ordem do MVP.
+- As marcações I/D/C e os checklists variam de verdade entre os alunos (≈32 + ≈85 marcações por criança).
+
+### Achados nos arquivos de `referencias/`
+
+- **Textos copiados entre relatórios.** Há texto de outra criança (outro nome e outro responsável), semestre errado em relatório de dezembro e parágrafo duplicado. Não cite esses casos ao Daniel.
+- **Texto fixo no feminino para todos** ("da aluna", "ela esteve conosco"), inclusive nos relatórios de meninos.
+- **Fecho do módulo que não combina com o aluno:** alunos de 400h e 600h recebem o texto de quem está no módulo azul.
+- **Nomes de módulo inconsistentes:** azul = *Foundations* / *awareness*; verde = *Exploration* / *perception*; vermelho = *Growth* / *understanding*. Falta definir os nomes oficiais.
+- **BNCC (EI02/EI03):** a planilha recebida é a de crianças pequenas (4 a 5a11m) e tem as descrições oficiais de **EI03**, mas os códigos estão rotulados **EI02**. Alguns relatórios usam outra tabela, com as descrições verdadeiras de EI02 (crianças bem pequenas), o que parece coerente com a idade dos alunos. Os objetivos da BNCC são públicos; só a coluna "Proporcionar", que é da TLW, depende do Daniel.
+- **Temas e Atividades** são idênticos em todos os relatórios, em julho e em dezembro (inclui Halloween num relatório de julho).
+- **Assinaturas do relatório:** "Gabriela Catão – TLW – The Learning Way" e a teacher. No certificado, assina o Daniel. Falta confirmar quem é a Gabriela e quem deve assinar cada documento.
 
 ## Regras de negócio (confirmadas com o Daniel)
 
@@ -45,8 +66,8 @@ Projeto da Prismas. Stakeholder: William Lucas. Usuário final: Daniel Adour e a
 - **Achado:** na planilha atual, o azul é digitado à mão e copiado entre alunos. São só 35 curvas diferentes para 83 alunos, e uma mesma curva aparece em 16 deles. Nos protótipos, o azul vem de um **% de aproveitamento por semestre**, e a área azul é a soma acumulada de `100h × %` de cada semestre.
 
 **BNCC**
-- Existem planilhas por faixa etária (bebês, crianças bem pequenas e crianças pequenas). Só recebemos a de 4 a 5 anos e 11 meses (códigos EI03). A faixa pode ser deduzida da turma ou da data de nascimento.
-- As tabelas dos 5 campos de experiência usam a marcação I / D / C (Iniciada, em Desenvolvimento, Consolidada).
+- Existem três faixas etárias: bebês (EI01), crianças bem pequenas (EI02) e crianças pequenas (EI03). A faixa pode ser deduzida da turma ou da data de nascimento; a correspondência turma → faixa ainda precisa ser confirmada.
+- As tabelas dos 5 campos de experiência usam a marcação I / D / C (Iniciada, em Desenvolvimento, Consolidada), com a coluna "Proporcionar" da TLW.
 
 **Certificado**
 - Assinaturas: "Daniel Adour – TLW – The Learning Way" e "{teacher} – Teacher".
@@ -54,20 +75,21 @@ Projeto da Prismas. Stakeholder: William Lucas. Usuário final: Daniel Adour e a
 
 ## O que já existe
 
-1. **`prototipo-web/`**: a versão atual, publicada como artifact no claude.ai (https://claude.ai/artifact/JEjEYSoCApWCD2rq7nifUL).
+1. **`prototipo-web/`**: protótipo da capa, do gráfico e do certificado, publicado como artifact no claude.ai (https://claude.ai/artifact/JEjEYSoCApWCD2rq7nifUL).
    - Página única e autocontida. Formulário do aluno, prévia ao vivo em três abas (Capa, Gráfico, Certificado) e download em PDF (html2canvas + jsPDF, via capability `downloads` do artifact).
    - Botões com 4 exemplos (Elisa 200h, Isabel 400h, Ayla 600h, Enzo 800h), com **aproveitamentos ilustrativos**.
    - Valida as inconsistências (ex.: 1.000h no Pré 1) e bloqueia o download.
    - Fonte: `page.html` + `assets/`. Rode `python3 build.py` para gerar o `index.html` com as imagens embutidas.
    - Também publicado no Railway (workspace Prismas Engineering, projeto "TLW Kids Reports", serviço `prototipo-web`): https://prototipo-web-production-cff4796d.up.railway.app. A URL é pública (com `noindex`), e os exemplos mostram os nomes reais dos alunos. Para republicar, rode `python3 build.py` e depois `railway up --service prototipo-web`, dentro de `prototipo-web/`. O `Dockerfile` (Caddy) e o `.railwayignore` enviam só o `index.html`.
 2. **`prototipo-python/`**: o primeiro protótipo, um script (planilha `alunos.xlsx` → PDFs via Playwright). Serve só de referência para as regras e os templates; **não é o caminho do produto**.
-3. **`referencias/`**:
+3. **`docs/`**: `conversas-daniel.md` (o que o Daniel escreveu e falou) e `diagnostico-e-proposta.md` (diagnóstico, proposta, arquitetura e MVP).
+4. **`referencias/`**:
    - Os .docx/.pdf originais (Gabriel 300h; Elisa, Isabel, Ayla e Enzo, KR2 2026).
    - A planilha atual do gráfico e a planilha BNCC.
    - Prints dos certificados atuais.
    - As imagens extraídas do .docx: os 10 cubos, o carimbo e os logos.
 
-> ⚠️ `referencias/` contém dados reais de crianças (nomes e avaliações). O repositório deve ser **privado**, e esses dados nunca podem ir para ambientes públicos nem para seeds de produção.
+> ⚠️ `referencias/` contém dados reais de crianças (nomes e avaliações). O repositório deve ser **privado**, e esses dados nunca podem ir para ambientes públicos, seeds, protótipos ou deploys. Use sempre dados fictícios.
 
 ## Limitações conhecidas do protótipo
 
@@ -77,21 +99,18 @@ Projeto da Prismas. Stakeholder: William Lucas. Usuário final: Daniel Adour e a
 - As fontes são aproximações: Barlow Condensed no lugar da Frutiger 57 Condensed, Fredoka nos títulos do certificado. Os mascotes foram recortados de prints em baixa resolução.
 - O gráfico era 3D no original e virou 2D plano, com as turmas no eixo. É uma sugestão; o Daniel ainda não validou.
 
-## Pendências com o Daniel
+## Perguntas em aberto para o Daniel
 
-1. **Como medir o aproveitamento (azul):** nota da teacher por semestre, cálculo a partir das marcações I/D/C e checklists, ou as duas coisas.
-2. Quantos alunos e quantas teachers há por semestre. A planilha sugere cerca de 80 alunos, com escolas parceiras (ex.: Corujinha).
-3. Se o mascote do certificado depende da escola, e quais são as escolas.
-4. As planilhas da BNCC das outras faixas etárias.
-5. Os arquivos originais de logo, mascotes e fontes, em alta resolução.
-6. A validação visual do gráfico 2D e do novo layout da capa (régua com 10 cubos e horas embaixo).
-
-## Próximos passos sugeridos
-
-- Transformar o protótipo em produto, com cadastro de alunos e turmas, histórico por semestre (que permite mostrar a evolução I→D→C aos pais) e geração em lote da turma inteira.
-- Trazer para dentro da ferramenta as tabelas BNCC (geradas da planilha, não como print), os checklists, os Temas e Atividades e a Avaliação Geral. Opcional: uma IA que sugere o rascunho da avaliação a partir das marcações e de notas da teacher, com revisão humana.
-- Gerar PDF vetorial no servidor (ex.: Playwright/Chromium headless), com texto selecionável.
-- Concordância de gênero automática em todos os textos.
+1. **Quem faz o quê:** quem decide e lança as marcações (BNCC e checklists), quem escreve a Avaliação Geral, quem monta e quem revisa. Quantas teachers e quantos alunos por teacher.
+2. **Onde vai o tempo:** quanto leva cada etapa por aluno e qual ele eliminaria primeiro. (Define a ordem do MVP.)
+3. Como a teacher escreve a avaliação hoje (do zero, a partir do relatório anterior, de um modelo, com anotações ao longo do semestre).
+4. Se as marcações mudam muito de um semestre para o outro.
+5. Padrões: qual tabela BNCC vale para cada turma, as colunas "Proporcionar" das outras faixas, os nomes oficiais dos módulos e o texto padrão de cada um, e se os Temas e Atividades variam por turma.
+6. Entrega e assinaturas: como o relatório chega aos pais, o prazo, quem é a Gabriela Catão e quem assina cada documento.
+7. **Como medir o aproveitamento (azul):** nota da teacher por semestre, cálculo a partir das marcações e dos checklists, ou as duas coisas.
+8. Se o mascote do certificado depende da escola, e quais são as escolas (a planilha concentra tudo na Corujinha).
+9. Os arquivos originais de logo, mascotes e fontes, em alta resolução.
+10. A validação visual do gráfico 2D e do novo layout da capa (régua com 10 cubos e horas embaixo).
 
 ## Como trabalhar neste projeto
 

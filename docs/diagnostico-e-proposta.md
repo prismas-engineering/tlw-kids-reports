@@ -4,6 +4,18 @@
 > Fontes: `CLAUDE.md`, `docs/conversas-daniel.md` (mensagens e áudios de 01 a 03/12/2026), os 5 relatórios em `referencias/relatorios/` (Gabriel KR1 jul/2026; Elisa, Isabel, Ayla e Enzo KR2 dez/2026), o PDF final do Gabriel, a planilha da BNCC, a planilha do gráfico e os prints dos certificados.
 > Os exemplos citam alunos só pelo primeiro nome. Nenhum dado de `referencias/` deve sair do repositório privado.
 
+## Decisões do William (06/12/2026)
+
+- **Contexto:** é uma ajuda ao irmão, não um projeto pago da Prismas. Menor custo de infraestrutura e de manutenção possível, e nada que o William precise operar depois.
+- **Aprovados:** o diagnóstico (o gargalo é o conteúdo individual; capa, gráfico e certificado ficam na última etapa), a hipótese dos dois papéis, o MVP "uma turma, um semestre, do preenchimento ao PDF" com piloto de uma teacher e as checagens automáticas antes de aprovar o texto.
+- **Ajustes**, já incorporados abaixo:
+  1. Arquitetura enxuta: um app Next.js, Postgres com Prisma, PDF numa rota com Playwright, um serviço no Railway mais o banco, e as regras num módulo puro de TS com Vitest (seção 4).
+  2. Os tempos por etapa são hipóteses internas e não devem ser usados como argumento com o Daniel. As respostas dele substituem a tabela.
+  3. IA: começar pelo modelo menor e mais barato e só subir se a qualidade não servir, mantendo a anonimização.
+  4. Autenticação simples (link mágico ou Google) e dois papéis.
+  5. Prazo: relatórios de julho de 2027. O William viaja de 23/04 a 12/05/2027, então a validação com o Daniel e com a teacher piloto fecha até meados de abril (seção 5).
+  6. Mostrar o protótipo da ficha do aluno a uma teacher cedo, não só ao Daniel.
+
 ---
 
 ## 1. Diagnóstico
@@ -41,7 +53,7 @@
 | Revisão, PDF e certificado | — | — | conferência | 8–10 min |
 | **Total** | | | | **≈65–110 min por aluno** |
 
-\* Hipóteses minhas, a partir do volume de conteúdo e do processo de print e colagem. **Precisam ser confirmadas pelo Daniel** (seção 2). Com cerca de 80 alunos, isso dá algo como **85 a 145 horas por semestre**.
+\* **Hipóteses internas**, a partir do volume de conteúdo e do processo de print e colagem. Servem só para orientar a investigação: **não usar como argumento com o Daniel**. As respostas dele (seção 2) substituem esta tabela. Com cerca de 80 alunos, a hipótese dá algo como 85 a 145 horas por semestre.
 
 ### 1.3 O que os arquivos mostram (evidência de onde dói)
 
@@ -123,43 +135,59 @@ Curtas, para confirmar o gargalo e fechar as regras:
 - Erros de nome, gênero, semestre e módulo: o texto fixo é gerado, e o texto da IA é conferido.
 - Escrever do zero ou copiar de outra criança: a teacher parte de um rascunho com os fatos *dela* sobre *aquela* criança.
 
-Estimativa, a validar no piloto: de 65–110 min para **15–25 min por aluno**, dos quais a maior parte é a teacher lendo e ajustando a avaliação.
+Hipótese interna, a medir no piloto: algo como **15–25 min por aluno**, dos quais a maior parte é a teacher lendo e ajustando a avaliação.
 
 ---
 
-## 4. Arquitetura e stack
+## 4. Arquitetura e stack (enxuta)
+
+Diretriz: menor custo de infraestrutura e de manutenção, e nada que precise ser operado depois.
 
 ### 4.1 Visão geral
 
 ```
-apps/web     Next.js (App Router, React, TypeScript): telas da teacher e da coordenação
-apps/api     NestJS (TypeScript): API REST, regras, autenticação, permissões
-apps/worker  NestJS standalone: fila de PDFs e de rascunhos de IA
-packages/domain   Regras puras em TS (cubos, jornada, projeção, gráfico, concordância de gênero), com testes
-packages/report   Templates do relatório e do certificado (HTML/CSS em React), usados no preview e no PDF
-PostgreSQL (Prisma) · fila pg-boss (no próprio Postgres, sem Redis) · armazenamento S3 para os PDFs
+Um app Next.js (App Router, TypeScript), num único serviço do Railway
+├─ app/                 telas: turma, ficha do aluno, avaliação e geração
+├─ server actions       salvar marcações e notas, gerar rascunho, aprovar texto
+├─ app/api/pdf/...      rota que gera o PDF com Playwright/Chromium
+├─ src/domain/          regras puras em TS (cubos, jornada, projeção, gráfico, gênero, checagens), com Vitest
+└─ src/report/          templates do relatório e do certificado (React → HTML), usados na prévia e no PDF
+Postgres do Railway, com Prisma
 ```
 
-- **Monorepo** pnpm + Turborepo, para compartilhar tipos e regras entre a web, a API e o worker.
-- **Regras em `packages/domain`**, portadas do protótipo, que já foi validado contra a planilha do Daniel (os 4 alunos bateram). Com testes unitários (Vitest), porque é ali que um erro vira um relatório errado.
-- **PDF vetorial no servidor:** o worker renderiza o template HTML com Playwright/Chromium e gera um PDF com texto selecionável. O mesmo template serve para o preview na tela, então o que a teacher vê é o que sai.
-- **Autenticação** por e-mail (link mágico) e dois papéis: coordenação (tudo) e teacher (só as turmas dela).
-- **Deploy no Railway**, como os outros projetos da Prismas: web, api, worker e Postgres, com ambientes de staging e produção. Seeds só com dados fictícios.
-- **Métricas de uso** (ex.: PostHog): tempo por aluno e por etapa, para **provar o ganho** com números do piloto.
+- **Um serviço só**, com um Dockerfile baseado na imagem oficial do Playwright (que já traz o Chromium), mais o Postgres. Um ambiente só (produção). O desenvolvimento e os testes são locais, com dados fictícios.
+- **Regras isoladas em `src/domain/`**, portadas do protótipo, que já foi validado contra a planilha do Daniel (os 4 alunos bateram). Não importam nada do Next nem do Prisma, então dá para crescer depois sem refatorar. Os testes (Vitest) ficam ali, porque é ali que um erro vira um relatório errado.
+- **PDF vetorial gerado na hora, sem armazenamento.** O mesmo template serve para a prévia na tela, então o que a teacher vê é o que sai. Para a turma inteira, a tela chama a rota aluno por aluno, mostra o progresso e junta tudo num ZIP no navegador. Assim não há fila, nenhuma requisição fica longa e o servidor renderiza um PDF por vez (o Chromium usa algumas centenas de MB enquanto renderiza).
+- **Imagens fixas** (cubos, logos, mascotes e assinaturas) ficam no repositório.
+- **Autenticação:** Auth.js com link mágico por e-mail (um provedor de e-mail no plano gratuito, ex.: Resend), só para os e-mails que a coordenação cadastrou. Se todas as teachers tiverem conta Google, o login com Google dispensa até o provedor de e-mail. Dois papéis: coordenação (tudo) e teacher (as turmas dela).
+- **Backup sem operação:** os PDFs entregues são o registro definitivo. No fim do semestre, a tela de geração também oferece um export da turma (JSON), que o Daniel guarda junto com os PDFs.
+- **Custo esperado:** o plano Hobby do Railway (US$ 5/mês, com uso incluído) deve comportar o app e o banco com poucos usuários. A IA custa centavos por turma com um modelo pequeno.
+
+**O que ficou de fora, e por quê:**
+
+| Peça | Por que não precisa no MVP |
+|---|---|
+| Monorepo, API e worker separados | Um app só atende poucos usuários. As regras isoladas em `src/domain/` permitem separar depois, se precisar. |
+| Fila (pg-boss, Redis) | A geração em lote é feita aluno a aluno pela tela. |
+| S3 / armazenamento de arquivos | O PDF é gerado sob demanda e baixado na hora. |
+| PostHog / analytics | O tempo por aluno no piloto sai de dois carimbos de data no banco (ficha aberta e ficha concluída). |
+| Ambiente de staging | Testes locais com dados fictícios. |
+
+Não vejo peça indispensável além das pedidas. O único ponto de atenção é a memória do Chromium, resolvido gerando um PDF por vez.
 
 ### 4.2 Modelo de dados (resumo)
 
-`Escola` · `Teacher` · `Turma` (série, ano, semestre, tabela BNCC) · `Aluno` (nome, apelido, gênero, nascimento) · `Matricula` (aluno × turma × semestre: horas, aproveitamento) · `ItemBncc` (código, campo, faixa, descrição, proporcionar) · `MarcacaoBncc` (matrícula × item → I/D/C) · `ItemChecklist` / `RespostaChecklist` · `ConteudoTurma` (temas, ações, resumo do semestre) · `TextoPadrao` (abertura, fecho por módulo) · `Relatorio` (status, avaliação, versões) · `RascunhoIA` (entradas, saída, aceito/editado).
+`Escola` · `Usuario` (e-mail, papel) · `Turma` (série, ano, semestre, tabela BNCC, teacher) · `Aluno` (nome, apelido, gênero, nascimento) · `Matricula` (aluno × turma × semestre: horas, aproveitamento, início e fim da ficha) · `ItemBncc` (código, campo, faixa, descrição, proporcionar) · `MarcacaoBncc` (matrícula × item → I/D/C) · `ItemChecklist` / `RespostaChecklist` · `ConteudoTurma` (temas, ações, resumo do semestre) · `TextoPadrao` (abertura, fecho por módulo) · `Relatorio` (status, avaliação, data de aprovação).
 
 O histórico por `Matricula` é o que permite pré-preencher o semestre seguinte e mostrar a evolução I→D→C.
 
 ### 4.3 IA do rascunho
 
-- **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) via SDK oficial `@anthropic-ai/sdk` no worker, com fallback do lado do servidor para recusas. O modelo fica numa variável de ambiente, para testar alternativas mais baratas no piloto sem mexer no código.
+- **Modelo:** começar pelo menor e mais barato, Claude Haiku 5.5 (`claude-haiku-5-5`), chamado pelo SDK oficial `@anthropic-ai/sdk` numa server action. O modelo fica na variável `AI_MODEL`. Se a qualidade não servir no teste com a teacher piloto, sobe para o Claude Sonnet 5.5 (`claude-sonnet-5-5`) sem mexer no código.
 - **Saída estruturada** (`output_config.format` com JSON Schema): `{ paragrafos: [{ assunto, texto }], alertas: [] }`. A ferramenta monta o texto final com a abertura e o fecho padrão, e a IA nunca escreve as partes fixas.
-- **Prompt:** guia de estilo da TLW e 3 a 5 avaliações aprovadas e anonimizadas como exemplo, num prefixo com cache. Por aluno, entram só as marcações, as notas, o módulo, o gênero e o semestre.
-- **Privacidade (dados de crianças, LGPD art. 14):** enviar o mínimo, com o aluno como `[ALUNO]`, sem sobrenome nem escola, e trocar pelo nome depois. Os dados da API não são usados para treinar modelos. Confirmar com a Anthropic a elegibilidade para retenção zero e firmar o DPA. Registrar o consentimento dos responsáveis no contrato da escola.
-- **Custo estimado:** alguns centavos de dólar por rascunho. Mesmo com 2 a 3 regenerações por aluno, fica na casa de US$ 10–20 por semestre para 80 alunos.
+- **Prompt:** guia de estilo da TLW e 3 a 5 avaliações aprovadas e anonimizadas como exemplo. Por aluno, entram só as marcações, as notas, o módulo, o gênero e o semestre.
+- **Privacidade (dados de crianças, LGPD art. 14):** o aluno vai como `[ALUNO]`, sem sobrenome nem escola, e o nome é trocado depois, no servidor. Pelos termos comerciais da API, os dados não são usados para treinar modelos. O consentimento dos responsáveis fica no contrato da escola.
+- **Checagens antes de aprovar** (em `src/domain/`, com testes): o nome e o apelido certos, nenhum nome de outro aluno da turma, a concordância de gênero, o semestre e o módulo coerentes com as horas.
 
 ---
 
@@ -168,25 +196,36 @@ O histórico por `Matricula` é o que permite pré-preencher o semestre seguinte
 **"Uma turma, um semestre, do preenchimento ao PDF", com piloto de uma teacher.**
 
 **Entra:**
-1. Cadastro mínimo: uma escola, coordenação e teachers, e uma turma com alunos importados de CSV.
+1. Cadastro mínimo: uma escola, os usuários (coordenação e teachers) e uma turma com alunos importados de CSV.
 2. Ficha do aluno: BNCC (uma tabela, a da faixa confirmada) e os 3 checklists, com autosave e atalhos.
 3. Notas rápidas e rascunho da Avaliação Geral pela IA, com edição e as checagens de nome, gênero, semestre e módulo.
 4. Conteúdo comum da turma (Temas e Atividades) e textos padrão por módulo.
-5. Geração do relatório completo e do certificado em PDF vetorial, por aluno e em lote (ZIP), reaproveitando o layout do protótipo.
+5. Geração do relatório completo e do certificado em PDF vetorial, por aluno e para a turma (ZIP montado no navegador), reaproveitando o layout do protótipo.
 
-**Fica para depois:** a fila de revisão da coordenação (no MVP, o Daniel revisa pelos PDFs), o histórico e a evolução I→D→C (fica a partir do 2º semestre usado), as outras faixas da BNCC, várias escolas e mascotes, o envio aos pais e o ditado por voz.
+**Fica para depois:** a fila de revisão da coordenação (no MVP, o Daniel revisa pelos PDFs), o histórico e a evolução I→D→C (passam a existir a partir do 2º semestre de uso), as outras faixas da BNCC, várias escolas e mascotes, o envio aos pais e o ditado por voz.
 
-**Se a resposta do Daniel mostrar que a dor é a montagem e não a escrita,** a ordem inverte: primeiro a ficha com as marcações e o PDF completo (passos 2, 4 e 5), e a IA (passo 3) entra logo em seguida. O desenho não muda, só a sequência.
+**Se a resposta do Daniel mostrar que a dor é a montagem e não a escrita,** a ordem inverte: primeiro a ficha com as marcações e o PDF completo (itens 2, 4 e 5), e a IA (item 3) entra logo em seguida. O desenho não muda, só a sequência.
 
-**Calendário:** os próximos relatórios são os de **julho de 2027** (KR1). Para o piloto funcionar de verdade, o MVP precisa estar pronto e validado com o Daniel até **maio de 2027**, para as teachers preencherem durante junho. Se der para as teachers registrarem as notas ao longo do semestre, o fechamento de junho fica ainda mais leve.
+### Calendário
 
-**Como medimos o sucesso no piloto:** os minutos por aluno (meta: ≤ 25), os erros encontrados na revisão (meta: zero de nome, gênero e semestre) e se a teacher prefere o novo fluxo ao Word.
+| Quando | O quê |
+|---|---|
+| Dez/2026 | Protótipo navegável das 3 telas, com dados fictícios. Mensagem com as perguntas ao Daniel. |
+| Jan/2027 | Respostas do Daniel. Mostrar o protótipo ao Daniel **e a uma teacher**, que testa a ficha do aluno com as próprias mãos. Ajustar. |
+| Fev–mar/2027 | Desenvolver o MVP. |
+| **Até 15/04/2027** | **Validação ponta a ponta com o Daniel e a teacher piloto**: preencher alguns alunos e gerar os PDFs. Correções. |
+| 23/04–12/05/2027 | William viajando. Sistema congelado, sem deploy. O Daniel cadastra a turma piloto. |
+| Segunda quinzena de maio | Ajustes finais, se houver. |
+| Junho/2027 | A teacher piloto preenche a turma. O Daniel revisa e gera os PDFs. |
+| Julho/2027 | Entrega dos relatórios e dos certificados aos pais. |
+
+**Como medimos o sucesso no piloto:** os minutos por aluno (dos carimbos de data da ficha), os erros encontrados na revisão (meta: zero de nome, gênero e semestre) e se a teacher prefere o novo fluxo ao Word.
 
 ---
 
 ## 6. Próximos passos (fluxo Prismas)
 
-1. **Validar este documento com o William** e levar as perguntas da seção 2 ao Daniel.
-2. Ajustar o diagnóstico e a ordem do MVP com as respostas. Registrar no `CLAUDE.md` que a planilha de crianças pequenas tem as descrições de EI03 com os códigos rotulados como EI02.
-3. Protótipo navegável das 3 telas principais (turma, ficha do aluno e revisão da avaliação), com print para validar.
+1. Mandar as perguntas ao Daniel (mensagem curta, para responder por áudio).
+2. Protótipo navegável das 3 telas (turma, ficha do aluno e revisão da avaliação), com prints para o William validar. Depois, mostrar ao Daniel e a uma teacher.
+3. Ajustar a ordem do MVP com as respostas do Daniel.
 4. Desenvolver, fazer o code review com outro agente, escrever testes que testam de verdade, validar ponta a ponta (inclusive o visual do PDF), abrir o PR, fazer o deploy e o smoke test.
