@@ -228,6 +228,10 @@ export default function Revisao(p: Props) {
             {aprovada ? (
               <>
                 <p className={s.aprovada}>✓ Avaliação aprovada</p>
+                <p className="small">
+                  <a className="btn btn--ghost btn--sm" href={`${base}/${p.matriculaId}/relatorio`}>Baixar relatório</a>
+                  <a className="btn btn--ghost btn--sm" href={`${base}/${p.matriculaId}/certificado`}>Baixar certificado</a>
+                </p>
                 {p.proximo ? (
                   <a className="btn btn--primary btn--lg btn--block" href={`${base}/${p.proximo.id}${p.proximo.fichaPronta ? "/avaliacao" : ""}`}>
                     Próximo: {p.proximo.apelido}

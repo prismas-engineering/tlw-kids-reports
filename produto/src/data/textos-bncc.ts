@@ -1,0 +1,13 @@
+// Textos públicos da BNCC usados no relatório (iguais para todos os alunos).
+
+export const DIREITOS_APRENDIZAGEM: { verbo: string; resto: string }[] = [
+  { verbo: "Conviver", resto: "com outras crianças e adultos, em pequenos e grandes grupos, utilizando diferentes linguagens, ampliando o conhecimento de si e do outro, o respeito em relação à cultura e às diferenças entre as pessoas." },
+  { verbo: "Brincar", resto: "cotidianamente de diversas formas, em diferentes espaços e tempos, com diferentes parceiros (crianças e adultos), ampliando e diversificando seu acesso a produções culturais, seus conhecimentos, sua imaginação, sua criatividade, suas experiências emocionais, corporais, sensoriais, expressivas, cognitivas, sociais e relacionais." },
+  { verbo: "Participar", resto: "ativamente, com adultos e outras crianças, tanto do planejamento da gestão da escola e das atividades propostas pelo educador quanto da realização das atividades da vida cotidiana, tais como a escolha das brincadeiras, dos materiais e dos ambientes, desenvolvendo diferentes linguagens e elaborando conhecimentos, decidindo e se posicionando." },
+  { verbo: "Explorar", resto: "movimentos, gestos, sons, formas, texturas, cores, palavras, emoções, transformações, relacionamentos, histórias, objetos, elementos da natureza, na escola e fora dela, ampliando seus saberes sobre a cultura, em suas diversas modalidades: as artes, a escrita, a ciência e a tecnologia." },
+  { verbo: "Expressar", resto: "como sujeito dialógico, criativo e sensível, suas necessidades, emoções, sentimentos, dúvidas, hipóteses, descobertas, opiniões, questionamentos, por meio de diferentes linguagens." },
+  { verbo: "Conhecer-se", resto: "e construir sua identidade pessoal, social e cultural, constituindo uma imagem positiva de si e de seus grupos de pertencimento, nas diversas experiências de cuidados, interações, brincadeiras e linguagens vivenciadas na instituição escolar e em seu contexto familiar e comunitário." },
+];
+
+export const CAMPOS_EXPERIENCIA_TEXTO =
+  "Considerando que, na Educação Infantil, as aprendizagens e o desenvolvimento das crianças têm como eixos estruturantes as interações e a brincadeira, assegurando-lhes os direitos de conviver, brincar, participar, explorar, expressar-se e conhecer-se, a organização curricular da Educação Infantil na BNCC está estruturada em cinco campos de experiências, no âmbito dos quais são definidos os objetivos de aprendizagem e desenvolvimento. Os campos de experiências constituem um arranjo curricular que acolhe as situações e as experiências concretas da vida cotidiana das crianças e seus saberes, entrelaçando-os aos conhecimentos que fazem parte do patrimônio cultural.";

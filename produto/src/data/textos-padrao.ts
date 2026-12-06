@@ -17,6 +17,8 @@ export const TEXTOS_PADRAO: Record<string, string> = {
   "fecho.vermelho":
     "No módulo vermelho, o simple present e o present continuous aparecem em todas as suas formas, com a presença dos auxiliares \"do\" e \"does\". A expectativa é que {nome} use essas estruturas com cada vez mais autonomia, {acompanhado} de perto pelos teachers.",
   "fecho.completo": "{nome} concluiu a jornada completa da TLW, do Berçário 2 ao Pré 2. Parabéns pela caminhada!",
+  // A confirmar com o Daniel: quem assina o relatório (hoje aparece "Gabriela Catão") e o certificado.
+  "assinatura.coordenacao": "Daniel Adour",
 };
 
 export const NOMES_TEXTOS: Record<string, string> = {
@@ -27,4 +29,5 @@ export const NOMES_TEXTOS: Record<string, string> = {
   "fecho.verde": "Fecho do módulo verde (400 a 600 horas)",
   "fecho.vermelho": "Fecho do módulo vermelho (700 a 900 horas)",
   "fecho.completo": "Fecho de quem concluiu as 1.000 horas",
+  "assinatura.coordenacao": "Assinatura da TLW no relatório e no certificado",
 };
