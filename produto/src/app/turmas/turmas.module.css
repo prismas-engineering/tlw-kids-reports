@@ -1,0 +1,9 @@
+.titulo { font-family: var(--font-cond); font-size: 32px; font-weight: 600; margin-bottom: 20px; }
+.periodo { margin-bottom: 28px; }
+.periodo h2 { font-size: 15px; font-weight: 500; color: var(--mute); margin-bottom: 10px; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.turma { padding: 18px 20px; display: flex; flex-direction: column; gap: 4px; }
+.turma strong { font-size: 18px; font-weight: 600; }
+.turma:hover { border-color: #9dbbdc; }
+.vazio { padding: 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.vazio p { margin: 0; }

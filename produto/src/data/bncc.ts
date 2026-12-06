@@ -1,12 +1,26 @@
-// Objetivos de aprendizagem da BNCC para crianças pequenas (4 anos a 5 anos e 11 meses).
-// Texto público da BNCC. Na planilha da TLW os códigos estão rotulados EI02; aqui usamos EI03.
+// Catálogo da BNCC usado nas fichas e nos relatórios.
+// Objetivos de aprendizagem: texto público da BNCC. "Proporcionar": coluna da TLW, por campo de experiência.
+// Fonte: planilha da TLW de crianças pequenas (4 a 5a11m). Na planilha os códigos estão rotulados EI02;
+// as descrições são as oficiais de EI03, então usamos EI03.
 
-export type CampoBncc = { sigla: string; nome: string; itens: { codigo: string; descricao: string }[] };
+export type FaixaBncc = "EI01" | "EI02" | "EI03";
+export type ItemBncc = { codigo: string; descricao: string };
+export type CampoBncc = { sigla: string; nome: string; proporcionar: string[]; itens: ItemBncc[] };
 
-export const CAMPOS_BNCC: CampoBncc[] = [
+const EI03: CampoBncc[] = [
   {
     "sigla": "EO",
     "nome": "O eu, o outro e o nós",
+    "proporcionar": [
+      "Reconhecer a sua identidade (I am)",
+      "Reconhecer suas necessidades (I need)",
+      "Reconhece suas vontades (I want)",
+      "Reconhece suas posses (I have)",
+      "Reconhece suas ações (I do)",
+      "Identificar e orientar o corpo ou objetos no espaço, fazendo relação de localização: dentro, fora, em cima, embaixo, ao lado, no alto.",
+      "Atender a comandos e brincadeiras de movimento.",
+      "Pesquisar, comparar objetos e identificar características e diferenças."
+    ],
     "itens": [
       {
         "codigo": "EI03EO01",
@@ -41,6 +55,12 @@ export const CAMPOS_BNCC: CampoBncc[] = [
   {
     "sigla": "CG",
     "nome": "Corpo, gestos e movimentos",
+    "proporcionar": [
+      "Tato: mexer, amassar, alisar, apertar, modelar, espremer, picar, juntar etc. (massas, argila, espuma, tintas, terra, areia, agua colorida, materiais inusitados e naturais.",
+      "Olfato: Cheirar, reconhecer, (ervas, frutas, elementos da natureza, terra etc.)",
+      "Paladar: Lamber, comer, chupar.",
+      "Visão: Conhecer e identificar cores e formas nos masteriais naturais e nos objetos cotidianos."
+    ],
     "itens": [
       {
         "codigo": "EI03CG01",
@@ -67,6 +87,10 @@ export const CAMPOS_BNCC: CampoBncc[] = [
   {
     "sigla": "TS",
     "nome": "Traços, sons, cores e formas",
+    "proporcionar": [
+      "Pesquisa, compara objetos e identifica características e diferenças.",
+      "Explora as noções de quantidade: muito, pouco, mais e menos."
+    ],
     "itens": [
       {
         "codigo": "EI03TS01",
@@ -85,6 +109,13 @@ export const CAMPOS_BNCC: CampoBncc[] = [
   {
     "sigla": "EF",
     "nome": "Escuta, fala, pensamento e imaginação",
+    "proporcionar": [
+      "Expressar-se com orações simples procurando comunicar pensamentos, desejos, sentimentos, necessidades e opiniões.",
+      "Brincar de conversar sobre assuntos interessantes como fatos, objetos e situações ocorridas.",
+      "Ouvir e ser ouvido. Fazer comentários.",
+      "Criar e contar as próprias histórias em diversas situações: lendo os livros já conhecidos, brincando com bonecos, personagens e objetos.",
+      "Expressar fatos e ideias com ordenação: começo, meio e fim."
+    ],
     "itens": [
       {
         "codigo": "EI03EF01",
@@ -127,6 +158,13 @@ export const CAMPOS_BNCC: CampoBncc[] = [
   {
     "sigla": "ET",
     "nome": "Espaços, tempos, quantidades, relações e transformações",
+    "proporcionar": [
+      "Pesquisar, comparar objetos e identificar características e diferenças.",
+      "Explorar as noções de quantidade: muito, pouco, mais e menos.",
+      "Organizar objetos seguindo critérios: cor, forma, tamanho, material e uso e etc.",
+      "Analisar situações-problema significativas, presentes no cotidiano e nas brincadeiras, levantando hipoteses e pesquisando informações criando e testando soluções, individualmente, em grupo, com e sem a mediação do adulto.",
+      "Vivenciar e desenvolver noções de tempo: agora, depois, antes, amanhã, ontem, hoje, depressa, devagar, lento, rápido."
+    ],
     "itens": [
       {
         "codigo": "EI03ET01",
@@ -163,3 +201,19 @@ export const CAMPOS_BNCC: CampoBncc[] = [
     ]
   }
 ];
+
+/** Faixas já cadastradas. As de bebês (EI01) e crianças bem pequenas (EI02) ainda faltam. */
+export const CATALOGO_BNCC: Partial<Record<FaixaBncc, CampoBncc[]>> = { EI03 };
+
+export function camposDaFaixa(faixa: FaixaBncc): CampoBncc[] {
+  const campos = CATALOGO_BNCC[faixa];
+  if (!campos) throw new Error(`A tabela BNCC da faixa ${faixa} ainda não foi cadastrada.`);
+  return campos;
+}
+
+export function codigosDaFaixa(faixa: FaixaBncc): string[] {
+  return camposDaFaixa(faixa).flatMap((c) => c.itens.map((i) => i.codigo));
+}
+
+/** Compatibilidade com o protótipo: campos de crianças pequenas. */
+export const CAMPOS_BNCC = EI03;

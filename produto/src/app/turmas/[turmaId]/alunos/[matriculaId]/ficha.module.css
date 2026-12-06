@@ -63,3 +63,4 @@
 .novaNota input:focus { outline: 3px solid var(--blue-100); border-color: #9dbbdc; }
 .range { width: 100%; accent-color: var(--blue); }
 .acoes { gap: 8px; }
+.erroSalvar { color: var(--red); }

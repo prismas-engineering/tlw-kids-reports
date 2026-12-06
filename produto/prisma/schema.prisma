@@ -1,0 +1,193 @@
+// Modelo de dados dos Kids Reports TLW.
+// O catálogo da BNCC e os checklists ficam no código (src/data), versionados;
+// o banco guarda só o que é de cada escola, turma e aluno.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Papel {
+  COORDENACAO
+  TEACHER
+}
+
+enum Genero {
+  F
+  M
+}
+
+enum Serie {
+  BERCARIO_2
+  MATERNAL_1
+  MATERNAL_2
+  PRE_1
+  PRE_2
+}
+
+enum Marca {
+  I
+  D
+  C
+}
+
+enum StatusAvaliacao {
+  NAO_INICIADA
+  RASCUNHO
+  APROVADA
+}
+
+enum Mascote {
+  CORUJA
+  PASSARO_VERMELHO
+  PASSARO_AZUL
+}
+
+model Escola {
+  id      String   @id @default(cuid())
+  nome    String
+  mascote Mascote  @default(CORUJA)
+  turmas  Turma[]
+  alunos  Aluno[]
+  criadaEm DateTime @default(now())
+}
+
+model Usuario {
+  id       String       @id @default(cuid())
+  email    String       @unique
+  nome     String
+  /// Como aparece no relatório e no certificado, ex.: "Ms. Ana".
+  assinatura String?
+  papel    Papel
+  ativo    Boolean      @default(true)
+  turmas   Turma[]
+  tokens   TokenLogin[]
+  criadoEm DateTime     @default(now())
+}
+
+model TokenLogin {
+  id        String    @id @default(cuid())
+  /// SHA-256 do token enviado por e-mail; o token em si nunca é gravado.
+  tokenHash String    @unique
+  usuario   Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  usuarioId String
+  expiraEm  DateTime
+  usadoEm   DateTime?
+  criadoEm  DateTime  @default(now())
+
+  @@index([usuarioId])
+}
+
+model Turma {
+  id        String  @id @default(cuid())
+  escola    Escola  @relation(fields: [escolaId], references: [id])
+  escolaId  String
+  /// Ex.: "Pré 1 B"
+  nome      String
+  serie     Serie
+  ano       Int
+  semestre  Int
+  teacher   Usuario? @relation(fields: [teacherId], references: [id])
+  teacherId String?
+  /// Temas e Atividades: entram em todos os relatórios da turma.
+  temas     String[]
+  acoes     String[]
+  /// O que a turma trabalhou no semestre; vai para o rascunho da IA.
+  resumoSemestre String @default("")
+  matriculas Matricula[]
+  criadaEm  DateTime @default(now())
+
+  @@unique([escolaId, nome, ano, semestre])
+  @@index([teacherId])
+}
+
+model Aluno {
+  id         String      @id @default(cuid())
+  escola     Escola      @relation(fields: [escolaId], references: [id])
+  escolaId   String
+  nome       String
+  /// Como a criança é chamada no texto, ex.: "Lucas".
+  apelido    String
+  genero     Genero
+  nascimento DateTime?
+  matriculas Matricula[]
+  criadoEm   DateTime    @default(now())
+
+  @@index([escolaId])
+}
+
+/// O aluno numa turma, num semestre. Guarda tudo o que vira o relatório daquele semestre.
+model Matricula {
+  id        String  @id @default(cuid())
+  aluno     Aluno   @relation(fields: [alunoId], references: [id])
+  alunoId   String
+  turma     Turma   @relation(fields: [turmaId], references: [id], onDelete: Cascade)
+  turmaId   String
+  /// Horas concluídas ao fim deste semestre (100 a 1000).
+  horas     Int
+  /// Aproveitamento do semestre, de 0 a 100. Forma a área azul do gráfico.
+  aproveitamento Int?
+  notas     String[]
+
+  fichaIniciadaEm  DateTime?
+  fichaConcluidaEm DateTime?
+
+  avaliacaoStatus    StatusAvaliacao @default(NAO_INICIADA)
+  /// Parágrafos individuais da Avaliação Geral (a abertura e o fecho vêm dos textos padrão).
+  avaliacaoParagrafos String[]
+  avaliacaoAprovadaEm DateTime?
+  aprovadaPor   String?
+
+  marcacoes MarcacaoBncc[]
+  respostas RespostaChecklist[]
+  rascunhos RascunhoIA[]
+  atualizadaEm DateTime @updatedAt
+
+  @@unique([alunoId, turmaId])
+  @@index([turmaId])
+}
+
+model MarcacaoBncc {
+  matricula   Matricula @relation(fields: [matriculaId], references: [id], onDelete: Cascade)
+  matriculaId String
+  codigo      String
+  marca       Marca
+
+  @@id([matriculaId, codigo])
+}
+
+model RespostaChecklist {
+  matricula   Matricula @relation(fields: [matriculaId], references: [id], onDelete: Cascade)
+  matriculaId String
+  /// "lista.item", ex.: "caracteristicas.perfil"
+  chave       String
+  marcado     Boolean
+  opcoes      String[]
+
+  @@id([matriculaId, chave])
+}
+
+/// Textos fixos editáveis pela coordenação: "abertura", "fecho.azul", "fecho.verde"...
+model TextoPadrao {
+  chave        String   @id
+  texto        String
+  atualizadoEm DateTime @updatedAt
+}
+
+/// Histórico dos rascunhos gerados pela IA, para avaliar a qualidade no piloto.
+model RascunhoIA {
+  id          String    @id @default(cuid())
+  matricula   Matricula @relation(fields: [matriculaId], references: [id], onDelete: Cascade)
+  matriculaId String
+  modelo      String
+  /// Entrada já anonimizada, exatamente como foi enviada.
+  entrada     Json
+  paragrafos  String[]
+  criadoEm    DateTime  @default(now())
+
+  @@index([matriculaId])
+}

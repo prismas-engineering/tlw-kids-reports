@@ -138,3 +138,4 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 .legend .i { background: var(--mark-i-bg); color: var(--mark-i); }
 .legend .d { background: var(--mark-d-bg); color: var(--mark-d); }
 .legend .c { background: var(--mark-c-bg); color: var(--mark-c); }
+.btn[aria-disabled="true"] { pointer-events: none; opacity: .5; }
