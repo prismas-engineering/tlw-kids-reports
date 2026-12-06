@@ -59,6 +59,7 @@ Projeto da Prismas. Stakeholder: William Lucas. Usuário final: Daniel Adour e a
    - Botões com 4 exemplos (Elisa 200h, Isabel 400h, Ayla 600h, Enzo 800h), com **aproveitamentos ilustrativos**.
    - Valida as inconsistências (ex.: 1.000h no Pré 1) e bloqueia o download.
    - Fonte: `page.html` + `assets/`. Rode `python3 build.py` para gerar o `index.html` com as imagens embutidas.
+   - Também publicado no Railway (workspace Prismas Engineering, projeto "TLW Kids Reports", serviço `prototipo-web`): https://prototipo-web-production-cff4796d.up.railway.app. A URL é pública (com `noindex`), e os exemplos mostram os nomes reais dos alunos. Para republicar, rode `python3 build.py` e depois `railway up --service prototipo-web`, dentro de `prototipo-web/`. O `Dockerfile` (Caddy) e o `.railwayignore` enviam só o `index.html`.
 2. **`prototipo-python/`**: o primeiro protótipo, um script (planilha `alunos.xlsx` → PDFs via Playwright). Serve só de referência para as regras e os templates; **não é o caminho do produto**.
 3. **`referencias/`**:
    - Os .docx/.pdf originais (Gabriel 300h; Elisa, Isabel, Ayla e Enzo, KR2 2026).
