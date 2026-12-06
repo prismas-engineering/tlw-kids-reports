@@ -1,0 +1,26 @@
+.titulo { font-family: var(--font-cond); font-size: 32px; font-weight: 600; margin: 0 0 6px; }
+.crumb { font-size: 14px; color: var(--mute); margin: 0 0 6px; }
+.crumb a:hover { color: var(--blue); }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin: 20px 0; }
+.bloco { padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.bloco h2 { font-size: 17px; font-weight: 600; }
+.bloco p { margin: 0; }
+.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.lista li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; border-bottom: 1px solid var(--line-2); }
+.lista li:last-child { border-bottom: 0; }
+.form { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; }
+.linha { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.campo { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 500; }
+.campo input, .campo select, .campo textarea {
+  font: inherit; font-weight: 400; font-size: 15px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--panel);
+}
+.campo textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
+.campo input:focus, .campo select:focus, .campo textarea:focus { outline: 3px solid var(--blue-100); border-color: #9dbbdc; }
+.ajuda { font-size: 13px; font-weight: 400; color: var(--mute); }
+.erro { color: var(--red); font-size: 14px; margin: 0; }
+.ok { color: var(--green); font-size: 14px; margin: 0; }
+.acoes { display: flex; gap: 8px; align-items: center; }
+.tabela { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tabela th { text-align: left; font-weight: 500; color: var(--mute); font-size: 13px; padding: 8px 20px; border-bottom: 1px solid var(--line); }
+.tabela td { padding: 8px 20px; border-bottom: 1px solid var(--line-2); }
+.inativo { opacity: .55; }

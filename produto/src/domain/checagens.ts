@@ -22,23 +22,45 @@ export type Checagem = {
   correcao?: { de: string; para: string };
 };
 
-// Pares feminino/masculino que aparecem nas avaliações da TLW.
+// Pares feminino/masculino que aparecem nas avaliações da TLW. Ficam de fora palavras ambíguas,
+// como "calma" (substantivo) e "ele/ela" (podem se referir à teacher ou a um colega).
 const PARES: [string, string][] = [
-  ["aluna", "aluno"], ["atenta", "atento"], ["tímida", "tímido"], ["calma", "calmo"],
-  ["cercada", "cercado"], ["exposta", "exposto"], ["motivada", "motivado"], ["incentivada", "incentivado"],
-  ["participativa", "participativo"], ["curiosa", "curioso"], ["dedicada", "dedicado"], ["concentrada", "concentrado"],
-  ["envolvida", "envolvido"], ["animada", "animado"], ["ela", "ele"], ["dela", "dele"],
+  ["aluna", "aluno"], ["atenta", "atento"], ["tímida", "tímido"], ["cercada", "cercado"],
+  ["exposta", "exposto"], ["motivada", "motivado"], ["incentivada", "incentivado"], ["participativa", "participativo"],
+  ["curiosa", "curioso"], ["dedicada", "dedicado"], ["concentrada", "concentrado"], ["envolvida", "envolvido"],
+  ["animada", "animado"], ["acompanhada", "acompanhado"], ["comunicativa", "comunicativo"], ["carinhosa", "carinhoso"],
 ];
 
-function palavras(texto: string): string[] {
-  return texto.toLowerCase().match(/[\p{L}]+/gu) ?? [];
+const VARIANTES: Record<string, string> = {
+  a: "aáàâãä", e: "eéèêë", i: "iíìîï", o: "oóòôõö", u: "uúùûü", c: "cç", n: "nñ",
+};
+
+export function semAcentos(s: string): string {
+  return s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+}
+
+/** Regex que acha a expressão inteira (não pedaço de palavra), sem diferenciar maiúsculas nem acentos. */
+export function regexExpressao(expressao: string, flags = "iu"): RegExp {
+  const corpo = [...semAcentos(expressao.trim()).toLowerCase()]
+    .map((ch) => {
+      if (VARIANTES[ch]) return `[${VARIANTES[ch]}]`;
+      if (/\s/.test(ch)) return "[\\s-]+";
+      return ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    })
+    .join("");
+  return new RegExp(`(?<![\\p{L}])${corpo}(?![\\p{L}])`, flags);
+}
+
+function contar(texto: string, expressao: string): number {
+  return texto.match(regexExpressao(expressao, "giu"))?.length ?? 0;
 }
 
 export function checarAvaliacao(texto: string, ctx: ContextoChecagem): Checagem[] {
-  const tokens = palavras(texto);
   const resultado: Checagem[] = [];
+  const primeiroNome = ctx.nome.trim().split(/\s+/)[0] ?? ctx.apelido;
+  const proprios = new Set([ctx.apelido, primeiroNome].map((n) => semAcentos(n).toLowerCase()));
 
-  const mencoes = tokens.filter((t) => t === ctx.apelido.toLowerCase()).length;
+  const mencoes = Math.max(contar(texto, ctx.apelido), contar(texto, primeiroNome));
   resultado.push({
     id: "nome",
     titulo: "Nome do aluno",
@@ -46,7 +68,9 @@ export function checarAvaliacao(texto: string, ctx: ContextoChecagem): Checagem[
     detalhe: mencoes > 0 ? `"${ctx.apelido}" aparece ${mencoes} ${mencoes === 1 ? "vez" : "vezes"}.` : `O texto não cita "${ctx.apelido}".`,
   });
 
-  const intrusos = ctx.outrosNomes.filter((n) => tokens.includes(n.toLowerCase()));
+  // Colega com o mesmo apelido ou primeiro nome do aluno não conta como "outro aluno".
+  const outros = [...new Set(ctx.outrosNomes)].filter((n) => n.trim() && !proprios.has(semAcentos(n).toLowerCase()));
+  const intrusos = outros.filter((n) => contar(texto, n) > 0);
   resultado.push({
     id: "outros-nomes",
     titulo: "Nomes de outros alunos",
@@ -54,8 +78,7 @@ export function checarAvaliacao(texto: string, ctx: ContextoChecagem): Checagem[
     detalhe: intrusos.length === 0 ? "Nenhum nome de outro aluno da turma." : `O texto cita ${intrusos.join(", ")}.`,
   });
 
-  const errados = PARES.map(([fem, masc]) => (ctx.genero === "M" ? [fem, masc] : [masc, fem]))
-    .filter(([errado]) => tokens.includes(errado));
+  const errados = PARES.map(([fem, masc]) => (ctx.genero === "M" ? [fem, masc] : [masc, fem])).filter(([errado]) => contar(texto, errado) > 0);
   const [primeiro] = errados;
   resultado.push({
     id: "genero",
@@ -93,9 +116,9 @@ export function checarAvaliacao(texto: string, ctx: ContextoChecagem): Checagem[
   return resultado;
 }
 
-/** Troca a palavra errada pela sugestão, respeitando maiúscula inicial. */
+/** Troca só a primeira ocorrência da palavra pela sugestão, respeitando a maiúscula inicial. */
 export function aplicarCorrecao(texto: string, de: string, para: string): string {
-  return texto.replace(new RegExp(`(?<![\\p{L}])(${de})(?![\\p{L}])`, "giu"), (m) =>
+  return texto.replace(regexExpressao(de, "iu"), (m) =>
     m[0] === m[0].toUpperCase() ? para[0].toUpperCase() + para.slice(1) : para,
   );
 }

@@ -64,6 +64,8 @@ model Usuario {
   assinatura String?
   papel    Papel
   ativo    Boolean      @default(true)
+  /// Sobe a cada "Sair" ou desativação: invalida todas as sessões abertas.
+  sessaoVersao Int      @default(0)
   turmas   Turma[]
   tokens   TokenLogin[]
   criadoEm DateTime     @default(now())

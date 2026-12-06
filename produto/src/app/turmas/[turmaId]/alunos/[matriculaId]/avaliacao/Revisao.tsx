@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { aplicarCorrecao, checarAvaliacao, type ContextoChecagem } from "@/domain/checagens";
+import { aplicarCorrecao, checarAvaliacao, regexExpressao, type ContextoChecagem } from "@/domain/checagens";
 import { aprovarAvaliacao, gerarRascunhoAvaliacao, salvarParagrafos } from "@/server/acoes-avaliacao";
 import type { TextosDoAluno } from "@/server/textos";
 import s from "./revisao.module.css";
@@ -68,13 +68,18 @@ export default function Revisao(p: Props) {
 
   function corrigir(de: string, para: string) {
     if (!paragrafos) return;
-    const lista = paragrafos.map((x) => ({ ...x, texto: aplicarCorrecao(x.texto, de, para) }));
+    // Corrige uma ocorrência por vez, no primeiro parágrafo em que ela aparece.
+    const alvo = paragrafos.find((x) => regexExpressao(de).test(x.texto));
+    if (!alvo) return;
+    const lista = paragrafos.map((x) => (x.id === alvo.id ? { ...x, texto: aplicarCorrecao(x.texto, de, para) } : x));
     setParagrafos(lista);
     agendarSalvar(lista);
   }
 
   function gerar() {
     setErro(null);
+    // Uma edição ainda não salva não pode sobrescrever o rascunho novo.
+    if (timer.current) clearTimeout(timer.current);
     startGerar(async () => {
       const r = await gerarRascunhoAvaliacao(p.matriculaId).catch(() => ({ ok: false as const, erro: "Sem conexão com o servidor." }));
       if (!r.ok) return setErro(r.erro);
@@ -162,7 +167,7 @@ export default function Revisao(p: Props) {
               <span className={s.rotulo}>Sobre {p.apelido} · editável</span>
               {paragrafos.map((x) => {
                 const alerta = pendencias.find(
-                  (c) => c.correcao && new RegExp(`(?<![\\p{L}])${c.correcao.de}(?![\\p{L}])`, "iu").test(x.texto),
+                  (c) => c.correcao && regexExpressao(c.correcao.de).test(x.texto),
                 );
                 return (
                   <div key={x.id} className={alerta ? s.comAlerta : undefined}>

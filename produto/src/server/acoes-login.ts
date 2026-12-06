@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { registrarErro } from "./log";
 import { consumirToken, solicitarLink } from "./login";
 import { encerrarSessao, iniciarSessao } from "./sessao";
 
@@ -13,7 +14,7 @@ export async function pedirLink(_: EstadoLogin, form: FormData): Promise<EstadoL
   try {
     await solicitarLink(email.data, process.env.APP_URL ?? "http://localhost:3000");
   } catch (e) {
-    console.error(e);
+    registrarErro("login", e);
     return { enviado: false, erro: "Não foi possível enviar o e-mail agora. Tente de novo em alguns minutos." };
   }
   return { enviado: true };

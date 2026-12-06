@@ -27,6 +27,7 @@ type Props = {
   notasIniciais: string[];
   aproveitamentoInicial: number | null;
   proximo: { id: string; apelido: string } | null;
+  avaliacaoAprovada: boolean;
 };
 
 type Salvamento = { estado: "ok" } | { estado: "salvando" } | { estado: "erro"; mensagem: string };
@@ -42,7 +43,7 @@ export default function Ficha(p: Props) {
   const pendentes = useRef(0);
   const timerAproveitamento = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const progresso = progressoFicha(p.faixa, marcas, respostas);
+  const progresso = progressoFicha(p.faixa, marcas, respostas, aproveitamento);
   const base = `/turmas/${p.turmaId}/alunos`;
 
   /** Aplica a mudança na tela na hora e salva em segundo plano; se falhar, desfaz e avisa. */
@@ -151,6 +152,11 @@ export default function Ficha(p: Props) {
           })}
         </nav>
 
+        {p.avaliacaoAprovada && (
+          <div className={s.avisoAprovada}>
+            A Avaliação Geral deste aluno já foi aprovada. Se você mudar a ficha, ela volta para revisão antes de gerar o relatório.
+          </div>
+        )}
         <div className={s.aviso}>
           {p.temAnterior ? (
             <p>
@@ -196,6 +202,10 @@ export default function Ficha(p: Props) {
               <span>Checklists</span>
               <strong>{progresso.checklists.feitos} de {progresso.checklists.total}</strong>
             </div>
+            <div className={s.progressoLinha}>
+              <span>Aproveitamento</span>
+              <strong>{progresso.aproveitamento ? "✓" : "falta"}</strong>
+            </div>
             <p className={`small ${salvamento.estado === "erro" ? s.erroSalvar : salvamento.estado === "ok" ? s.salvo : "muted"}`} role="status">
               {salvamento.estado === "ok" && "✓ Salvo automaticamente"}
               {salvamento.estado === "salvando" && "Salvando…"}
@@ -205,7 +215,10 @@ export default function Ficha(p: Props) {
 
           <section>
             <h2>Notas para a avaliação</h2>
-            <p className="muted small">Fatos concretos do semestre, em poucas palavras. O rascunho da avaliação parte daqui e das marcações.</p>
+            <p className="muted small">
+              Fatos concretos do semestre, em poucas palavras. O rascunho da avaliação parte daqui e das marcações.
+              Não escreva nomes de outras pessoas (pais, irmãos ou crianças de outras turmas).
+            </p>
             {notas.length > 0 && (
               <ul className={s.notas}>
                 {notas.map((n, i) => (
@@ -247,7 +260,7 @@ export default function Ficha(p: Props) {
               aria-label="Aproveitamento no semestre"
             />
             <p className="muted small">
-              {faltaAproveitamento ? "Ainda não definido. " : ""}Engajamento e participação. Forma a área azul do gráfico do relatório.
+              {faltaAproveitamento ? "Ainda não definido: mova o controle para registrar. " : ""}Engajamento e participação. Forma a área azul do gráfico do relatório.
             </p>
           </section>
 

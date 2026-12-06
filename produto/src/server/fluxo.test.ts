@@ -184,6 +184,22 @@ describe("Avaliação Geral", () => {
     expect((await db.matricula.findUniqueOrThrow({ where: { id: m.id } })).avaliacaoStatus).toBe("RASCUNHO");
   });
 
+  it("mudar a ficha de uma avaliação aprovada a devolve para revisão", async () => {
+    const helena = await matriculaDe("Helena");
+    expect(helena.avaliacaoStatus).toBe("APROVADA");
+    await acoesFicha.marcarBncc(helena.id, "EI03EO01", "I");
+    expect((await db.matricula.findUniqueOrThrow({ where: { id: helena.id } })).avaliacaoStatus).toBe("RASCUNHO");
+  });
+
+  it("sem aproveitamento a ficha não fica completa", async () => {
+    const m = await matriculaDe("Lucas");
+    await db.matricula.update({ where: { id: m.id }, data: { aproveitamento: null } });
+    const r = await acoesAvaliacao.gerarRascunhoAvaliacao(m.id);
+    expect(r.ok).toBe(false);
+    const salvo = await acoesFicha.salvarAproveitamento(m.id, 70);
+    expect(salvo.ok && salvo.progresso.completa).toBe(true);
+  });
+
   it("outra teacher não aprova", async () => {
     const m = await matriculaDe("Lucas");
     logarComo(bia);

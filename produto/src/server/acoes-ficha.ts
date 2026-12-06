@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { db } from "./db";
+import { registrarErro } from "./log";
 import { NaoAutorizado, usuarioDaAcao } from "./sessao";
 import { matriculaPermitida } from "./dados";
 import { camposDaFaixa, codigosDaFaixa } from "@/data/bncc";
@@ -29,7 +30,7 @@ async function comMatricula(
     if (e instanceof NaoAutorizado || e instanceof z.ZodError || e instanceof ErroValidacao) {
       return { ok: false, erro: e instanceof z.ZodError ? "Dados inválidos." : e.message };
     }
-    console.error(e);
+    registrarErro("acoes-ficha", e);
     return { ok: false, erro: "Não foi possível salvar. Tente de novo em instantes." };
   }
 }
@@ -46,13 +47,17 @@ async function registrarProgresso(matriculaId: string, faixa: ReturnType<typeof 
     faixa,
     Object.fromEntries(m.marcacoes.map((x) => [x.codigo, x.marca])),
     Object.fromEntries(m.respostas.map((r) => [r.chave, { marcado: r.marcado, opcoes: r.opcoes }])),
+    m.aproveitamento,
   );
   const agora = new Date();
+  // Mudou a ficha de uma avaliação já aprovada: o texto pode não bater mais com as marcações, então volta para revisão.
+  const reabrir = m.avaliacaoStatus === "APROVADA";
   await db.matricula.update({
     where: { id: matriculaId },
     data: {
       fichaIniciadaEm: m.fichaIniciadaEm ?? agora,
       fichaConcluidaEm: progresso.completa ? (m.fichaConcluidaEm ?? agora) : m.fichaConcluidaEm,
+      ...(reabrir ? { avaliacaoStatus: "RASCUNHO" as const, avaliacaoAprovadaEm: null, aprovadaPor: null } : {}),
     },
   });
   return progresso;

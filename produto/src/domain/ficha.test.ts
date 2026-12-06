@@ -11,25 +11,27 @@ const listas = {
 
 describe("progresso da ficha", () => {
   it("conta 32 itens da BNCC e 3 checklists no Pré", () => {
-    const p = progressoFicha("EI03", {}, {});
+    const p = progressoFicha("EI03", {}, {}, null);
     expect(p.bncc).toEqual({ feitos: 0, total: 32 });
     expect(p.checklists).toEqual({ feitos: 0, total: 3 });
-    expect(p.faltam).toBe(35);
+    expect(p.faltam).toBe(36);
     expect(p.completa).toBe(false);
   });
 
-  it("fica completa com todas as marcações e um item marcado em cada checklist", () => {
-    expect(progressoFicha("EI03", todos, listas).completa).toBe(true);
+  it("fica completa com todas as marcações, um item em cada checklist e o aproveitamento", () => {
+    expect(progressoFicha("EI03", todos, listas, 80).completa).toBe(true);
+    expect(progressoFicha("EI03", todos, listas, null).completa).toBe(false);
+    expect(progressoFicha("EI03", todos, listas, 0).completa).toBe(true);
   });
 
   it("um item desmarcado no checklist não conta", () => {
-    const p = progressoFicha("EI03", todos, { ...listas, "sonora.imita": { marcado: false, opcoes: [] } });
+    const p = progressoFicha("EI03", todos, { ...listas, "sonora.imita": { marcado: false, opcoes: [] } }, 80);
     expect(p.checklists.feitos).toBe(2);
     expect(p.faltam).toBe(1);
   });
 
   it("recusa faixa sem tabela cadastrada", () => {
-    expect(() => progressoFicha("EI01", {}, {})).toThrow(/ainda não foi cadastrada/);
+    expect(() => progressoFicha("EI01", {}, {}, null)).toThrow(/ainda não foi cadastrada/);
   });
 });
 

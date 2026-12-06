@@ -1,12 +1,27 @@
 import type { Metadata } from "next";
-import { Barlow, Barlow_Condensed } from "next/font/google";
+import localFont from "next/font/local";
 import Link from "next/link";
 import "./globals.css";
 import { usuarioAtual } from "@/server/sessao";
 import { sair } from "@/server/acoes-login";
 
-const barlow = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-barlow" });
-const barlowCond = Barlow_Condensed({ subsets: ["latin"], weight: ["500", "600"], variable: "--font-barlow-cond" });
+// Fontes no repositório: o build não depende de rede.
+const barlow = localFont({
+  variable: "--font-barlow",
+  src: [
+    { path: "./fontes/barlow-latin-400-normal.woff2", weight: "400" },
+    { path: "./fontes/barlow-latin-500-normal.woff2", weight: "500" },
+    { path: "./fontes/barlow-latin-600-normal.woff2", weight: "600" },
+    { path: "./fontes/barlow-latin-700-normal.woff2", weight: "700" },
+  ],
+});
+const barlowCond = localFont({
+  variable: "--font-barlow-cond",
+  src: [
+    { path: "./fontes/barlow-condensed-latin-500-normal.woff2", weight: "500" },
+    { path: "./fontes/barlow-condensed-latin-600-normal.woff2", weight: "600" },
+  ],
+});
 
 export const metadata: Metadata = {
   title: "Kids Reports · TLW",

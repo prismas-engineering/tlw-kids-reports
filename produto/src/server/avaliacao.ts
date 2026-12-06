@@ -21,6 +21,16 @@ export async function pessoasDaTurma(turmaId: string, alunoId: string): Promise<
   };
 }
 
+/** Para a anonimização: o aluno e todas as outras crianças da escola (não só da turma). */
+export async function pessoasDaEscola(escolaId: string, alunoId: string): Promise<PessoasDaTurma> {
+  const alunos = await db.aluno.findMany({ where: { escolaId }, select: { id: true, nome: true, apelido: true } });
+  const aluno = alunos.find((a) => a.id === alunoId)!;
+  return {
+    aluno: { nome: aluno.nome, apelido: aluno.apelido },
+    colegas: alunos.filter((a) => a.id !== alunoId).map((a) => ({ nome: a.nome, apelido: a.apelido })),
+  };
+}
+
 /** Tudo o que a tela da Avaliação Geral precisa. */
 export async function carregarAvaliacao(usuario: Usuario, matriculaId: string) {
   const ficha = await carregarFicha(usuario, matriculaId);

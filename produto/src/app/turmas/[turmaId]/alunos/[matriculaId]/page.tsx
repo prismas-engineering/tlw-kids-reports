@@ -35,6 +35,7 @@ export default async function FichaPage({ params }: { params: Promise<{ turmaId:
           notasIniciais={matricula.notas}
           aproveitamentoInicial={matricula.aproveitamento}
           proximo={navegacao.proximo}
+          avaliacaoAprovada={matricula.avaliacaoStatus === "APROVADA"}
         />
       ) : (
         <div className="card" style={{ padding: 24 }}>

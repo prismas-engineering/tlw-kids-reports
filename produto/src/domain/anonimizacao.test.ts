@@ -34,6 +34,13 @@ describe("anonimizar", () => {
   });
 });
 
+describe("anonimizar sem acentos", () => {
+  it("reconhece o nome escrito sem acento ou com acento diferente", () => {
+    const p = { aluno: { nome: "João Pedro Lima", apelido: "João Pedro" }, colegas: [{ nome: "Cecília Barros", apelido: "Cecília" }] };
+    expect(anonimizar("Joao Pedro brincou com a Cecilia e o joão.", p)).toBe("[ALUNO] brincou com a [COLEGA] e o [ALUNO].");
+  });
+});
+
 describe("desanonimizar", () => {
   it("devolve o apelido e neutraliza colegas", () => {
     expect(desanonimizar("[ALUNO] ajudou [COLEGA].", "Lucas")).toBe("Lucas ajudou um colega.");

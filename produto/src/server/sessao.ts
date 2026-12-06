@@ -15,7 +15,8 @@ function segredo(): Uint8Array {
 }
 
 export async function iniciarSessao(usuarioId: string): Promise<void> {
-  const token = await new SignJWT({})
+  const { sessaoVersao } = await db.usuario.findUniqueOrThrow({ where: { id: usuarioId }, select: { sessaoVersao: true } });
+  const token = await new SignJWT({ v: sessaoVersao })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(usuarioId)
     .setIssuedAt()
@@ -30,7 +31,10 @@ export async function iniciarSessao(usuarioId: string): Promise<void> {
   });
 }
 
+/** Sai deste e de todos os outros navegadores do usuário. */
 export async function encerrarSessao(): Promise<void> {
+  const usuario = await usuarioAtual();
+  if (usuario) await db.usuario.update({ where: { id: usuario.id }, data: { sessaoVersao: { increment: 1 } } });
   (await cookies()).delete(COOKIE);
 }
 
@@ -42,7 +46,7 @@ export async function usuarioAtual(): Promise<Usuario | null> {
     const { payload } = await jwtVerify(token, segredo(), { algorithms: ["HS256"] });
     if (!payload.sub) return null;
     const usuario = await db.usuario.findUnique({ where: { id: payload.sub } });
-    return usuario?.ativo ? usuario : null;
+    return usuario?.ativo && payload.v === usuario.sessaoVersao ? usuario : null;
   } catch {
     return null;
   }
@@ -65,5 +69,12 @@ export class NaoAutorizado extends Error {
 export async function usuarioDaAcao(): Promise<Usuario> {
   const usuario = await usuarioAtual();
   if (!usuario) throw new NaoAutorizado("Sua sessão expirou. Entre de novo.");
+  return usuario;
+}
+
+/** Para páginas da coordenação: teacher volta para as turmas dela. */
+export async function exigirCoordenacao(): Promise<Usuario> {
+  const usuario = await exigirUsuario();
+  if (usuario.papel !== "COORDENACAO") redirect("/turmas");
   return usuario;
 }

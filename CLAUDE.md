@@ -75,6 +75,7 @@ O diagnóstico completo, a proposta de produto e o MVP estão em **`docs/diagnos
 
 ## O que já existe
 
+0. **`produto/`**: o MVP (Next.js 16 + Prisma 7 + Postgres + Playwright). Ficha do aluno com salvamento automático, rascunho da Avaliação Geral por IA com anonimização e conferência no servidor, PDF vetorial do relatório completo e do certificado (por aluno e em ZIP), área da coordenação (turmas, importação de alunos, usuários, textos padrão) e login por link mágico. Como rodar, testar e publicar: `produto/README.md`. Regras puras em `produto/src/domain/`, com testes; integração com Postgres real em `produto/src/server/*.test.ts`.
 1. **`prototipo-web/`**: protótipo da capa, do gráfico e do certificado, publicado como artifact no claude.ai (https://claude.ai/artifact/JEjEYSoCApWCD2rq7nifUL).
    - Página única e autocontida. Formulário do aluno, prévia ao vivo em três abas (Capa, Gráfico, Certificado) e download em PDF (html2canvas + jsPDF, via capability `downloads` do artifact).
    - Botões com 4 exemplos (Elisa 200h, Isabel 400h, Ayla 600h, Enzo 800h), com **aproveitamentos ilustrativos**.

@@ -45,7 +45,7 @@ export async function carregarTurma(usuario: Usuario, turmaId: string) {
     aluno: m.aluno,
     horas: m.horas,
     avaliacaoStatus: m.avaliacaoStatus,
-    progresso: progressoFicha(faixa, mapaMarcacoes(m.marcacoes), mapaRespostas(m.respostas)),
+    progresso: progressoFicha(faixa, mapaMarcacoes(m.marcacoes), mapaRespostas(m.respostas), m.aproveitamento),
   }));
   return { turma, faixa, alunos };
 }
@@ -100,7 +100,7 @@ export async function carregarFicha(usuario: Usuario, matriculaId: string) {
     marcacoesAnteriores: matriculaAnterior ? mapaMarcacoes(matriculaAnterior.marcacoes) : {},
     temSemestreAnterior: Boolean(matriculaAnterior),
     respostas,
-    progresso: progressoFicha(faixa, marcacoes, respostas),
+    progresso: progressoFicha(faixa, marcacoes, respostas, matricula.aproveitamento),
     navegacao: {
       posicao: idx + 1,
       total: colegas.length,

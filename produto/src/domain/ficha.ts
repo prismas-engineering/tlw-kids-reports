@@ -11,6 +11,8 @@ export type Resposta = { marcado: boolean; opcoes: string[] };
 export type ProgressoFicha = {
   bncc: { feitos: number; total: number };
   checklists: { feitos: number; total: number };
+  /** O aproveitamento do semestre forma a área azul do gráfico; é obrigatório. */
+  aproveitamento: boolean;
   faltam: number;
   completa: boolean;
 };
@@ -19,14 +21,17 @@ export function progressoFicha(
   faixa: FaixaBncc,
   marcacoes: Record<string, Marca | null | undefined>,
   respostas: Record<string, Resposta | undefined>,
+  aproveitamento: number | null | undefined,
 ): ProgressoFicha {
   const codigos = codigosDaFaixa(faixa);
   const bnccFeitos = codigos.filter((c) => marcacoes[c]).length;
   const listasFeitas = CHECKLISTS.filter((l) => l.itens.some((i) => respostas[`${l.id}.${i.id}`]?.marcado)).length;
-  const faltam = codigos.length - bnccFeitos + (CHECKLISTS.length - listasFeitas);
+  const temAproveitamento = aproveitamento !== null && aproveitamento !== undefined;
+  const faltam = codigos.length - bnccFeitos + (CHECKLISTS.length - listasFeitas) + (temAproveitamento ? 0 : 1);
   return {
     bncc: { feitos: bnccFeitos, total: codigos.length },
     checklists: { feitos: listasFeitas, total: CHECKLISTS.length },
+    aproveitamento: temAproveitamento,
     faltam,
     completa: faltam === 0,
   };

@@ -2,8 +2,9 @@
 
 import { z } from "zod";
 import { db } from "./db";
+import { registrarErro } from "./log";
 import { NaoAutorizado, usuarioDaAcao } from "./sessao";
-import { carregarAvaliacao, checarParagrafos, contextoChecagem, montarEntrada } from "./avaliacao";
+import { carregarAvaliacao, checarParagrafos, contextoChecagem, montarEntrada, pessoasDaEscola } from "./avaliacao";
 import { ErroIA, gerarRascunho, modeloConfigurado } from "./ia";
 import { desanonimizar } from "@/domain/anonimizacao";
 import type { Checagem } from "@/domain/checagens";
@@ -24,7 +25,7 @@ async function carregarPermitido(matriculaId: string) {
 function mensagem(e: unknown): string {
   if (e instanceof NaoAutorizado || e instanceof ErroIA) return e.message;
   if (e instanceof z.ZodError) return "Texto inválido ou longo demais.";
-  console.error(e);
+  registrarErro("acoes-avaliacao", e);
   return "Algo deu errado. Tente de novo em instantes.";
 }
 
@@ -46,7 +47,7 @@ export async function gerarRascunhoAvaliacao(matriculaId: string): Promise<Resul
       notas: matricula.notas,
       aproveitamento: matricula.aproveitamento,
       resumoDaTurma: matricula.turma.resumoSemestre,
-      pessoas: dados.pessoas,
+      pessoas: await pessoasDaEscola(matricula.turma.escolaId, matricula.alunoId),
     });
     const saida = await gerarRascunho(entrada);
     const paragrafos = saida.paragrafos.map((p) => desanonimizar(p, matricula.aluno.apelido));

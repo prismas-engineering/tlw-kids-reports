@@ -52,8 +52,32 @@ describe("checagens da avaliação", () => {
   });
 });
 
+describe("casos que não podem travar a aprovação", () => {
+  it("aceita apelido composto ou com hífen", () => {
+    const ctx = { ...menino, nome: "Ana Clara Souza", apelido: "Ana Clara", genero: "F" as const };
+    expect(porId("Ana Clara está atenta.", ctx).nome.ok).toBe(true);
+    expect(porId("Ana-Clara está atenta.", ctx).nome.ok).toBe(true);
+    expect(porId("Ana Clara está atenta.", ctx)["outros-nomes"].ok).toBe(true);
+  });
+
+  it("colega com o mesmo apelido não conta como outro aluno", () => {
+    const ctx = { ...menino, outrosNomes: ["Lucas", "Helena"] };
+    expect(porId("Lucas está atento.", ctx)["outros-nomes"].ok).toBe(true);
+  });
+
+  it("ignora acentos ao procurar nomes", () => {
+    const ctx = { ...menino, outrosNomes: ["Cecília"] };
+    expect(porId("Lucas brincou com a Cecilia.", ctx)["outros-nomes"].ok).toBe(false);
+  });
+
+  it("palavras ambíguas não travam: calma (substantivo) e ela (a teacher)", () => {
+    const r = porId("Lucas resolve conflitos com calma. A teacher diz que ela adora as aulas dele.");
+    expect(r.genero.ok).toBe(true);
+  });
+});
+
 describe("aplicarCorrecao", () => {
-  it("troca a palavra inteira e mantém a maiúscula", () => {
-    expect(aplicarCorrecao("Atenta e atenta, mas atentamente.", "atenta", "atento")).toBe("Atento e atento, mas atentamente.");
+  it("troca só a primeira ocorrência da palavra inteira e mantém a maiúscula", () => {
+    expect(aplicarCorrecao("Atenta e atenta, mas atentamente.", "atenta", "atento")).toBe("Atento e atenta, mas atentamente.");
   });
 });

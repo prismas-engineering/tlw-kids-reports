@@ -6,7 +6,7 @@ import { carregarTextos, textosDoAluno, type TextosDoAluno } from "@/server/text
 import type { Usuario } from "@/generated/prisma/client";
 import { camposDaFaixa, type CampoBncc, type FaixaBncc } from "@/data/bncc";
 import { aproveitamentosDaJornada, curvasDoGrafico, type CurvasGrafico } from "@/domain/grafico";
-import type { Marca, Resposta } from "@/domain/ficha";
+import { progressoFicha, type Marca, type Resposta } from "@/domain/ficha";
 import {
   faixaDaSerie, mesDeEntrega, NOME_SERIE, ordinalIngles, pontoAtual, projecaoHoras, semestreAnterior,
   type Semestre, type Serie,
@@ -54,6 +54,16 @@ export async function carregarDadosRelatorio(usuario: Usuario, matriculaId: stri
   });
   if (m.avaliacaoStatus !== "APROVADA") {
     return { ok: false, status: 409, erro: "O relatório só pode ser gerado depois que a Avaliação Geral for aprovada." };
+  }
+  const faixaAtual = faixaDaSerie(m.turma.serie as Serie);
+  const progresso = progressoFicha(
+    faixaAtual,
+    Object.fromEntries(m.marcacoes.map((x) => [x.codigo, x.marca])),
+    Object.fromEntries(m.respostas.map((r) => [r.chave, { marcado: r.marcado, opcoes: r.opcoes }])),
+    m.aproveitamento,
+  );
+  if (!progresso.completa) {
+    return { ok: false, status: 409, erro: "A ficha deste aluno está incompleta. Complete a ficha e aprove a avaliação de novo." };
   }
 
   const serie = m.turma.serie as Serie;
