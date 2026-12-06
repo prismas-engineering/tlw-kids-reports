@@ -12,6 +12,8 @@ Projeto da Prismas. Stakeholder: William Lucas. Usuário final: Daniel Adour e a
 - Isso gera erros de copiar e colar. No relatório do Gabriel, por exemplo, uma seção diz "da aluna".
 - O que ele quer: atualizar os relatórios de forma automática **sem perder a profundidade**, porque é pelo relatório que os pais acompanham as dinâmicas, as atividades, o comportamento, a participação e os resultados.
 
+> **Leia também `docs/conversas-daniel.md`**: os textos e as transcrições de todos os áudios do Daniel, na íntegra. Atenção: o protótipo atual automatiza só a montagem visual (capa, cubo, gráfico e certificado), e o William observou que **não é aí que o Daniel gasta tempo**. O mais provável é que o tempo vá para o conteúdo por aluno (marcações BNCC, checklists e Avaliação Geral). Confirme com o William antes de priorizar.
+
 ## Regras de negócio (confirmadas com o Daniel)
 
 **Jornada e módulos**
