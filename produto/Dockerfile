@@ -3,7 +3,7 @@ FROM mcr.microsoft.com/playwright:v1.65.2-noble
 
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN corepack enable
+RUN npm install -g pnpm@10.15.1
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml prisma.config.ts ./
 COPY prisma ./prisma
