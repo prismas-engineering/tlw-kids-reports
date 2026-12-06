@@ -1,0 +1,21 @@
+.wrap { margin-bottom: 20px; }
+.linha { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.voltar { font-size: 14px; color: var(--mute); }
+.voltar:hover { color: var(--blue); }
+.pager { display: flex; align-items: center; gap: 12px; }
+.pager > span:empty { width: 0; }
+.aluno { display: flex; align-items: center; gap: 16px; }
+.aluno img { width: 52px; height: 52px; object-fit: contain; }
+.aluno h1 { font-family: var(--font-cond); font-size: 30px; font-weight: 600; }
+.aluno p { margin: 2px 0 0; }
+.etapas { margin: 0 0 0 auto; padding: 0; list-style: none; display: flex; gap: 6px; }
+.etapas a {
+  display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+  font-size: 14px; color: var(--mute); border: 1px solid var(--line); background: var(--panel);
+}
+.etapas b {
+  width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 12px; background: var(--line-2); color: var(--mute);
+}
+.etapas li[aria-current="step"] a { color: var(--blue); border-color: #9dbbdc; background: var(--blue-50); font-weight: 500; }
+.etapas li[aria-current="step"] b { background: var(--blue); color: #fff; }
