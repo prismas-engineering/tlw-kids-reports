@@ -1,0 +1,47 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<link rel="stylesheet" href="{{base}}/templates/base.css">
+<style>
+@page{size:A4 landscape;margin:0}
+{% set f = familia[a.familia] %}
+.pagina{width:297mm;height:210mm;background:#c6c0aa;padding:8mm}
+.selo{position:absolute;inset:3mm;border:1.2mm dashed rgba(255,255,255,.7);border-radius:1mm;pointer-events:none}
+.cartao{position:relative;width:100%;height:100%;background:#ece9df;border-radius:6mm;box-shadow:0 .8mm 2mm rgba(0,0,0,.25);overflow:hidden}
+.marca-dagua{position:absolute;left:50%;top:56%;width:118mm;transform:translate(-50%,-50%);opacity:.045;filter:grayscale(1)}
+.faixa{position:absolute;left:-2mm;right:-2mm;top:17mm;height:19mm;background:{{f.faixa}};box-shadow:0 .6mm 1.2mm rgba(0,0,0,.25)}
+.carimbo{position:absolute;left:50%;top:-1mm;width:64mm;transform:translateX(-50%)}
+.conteudo{position:absolute;top:64mm;width:100%;text-align:center}
+.titulo{font-family:"Fredoka";font-weight:700;font-size:27pt;line-height:1.05;color:{{f.titulo}};
+  -webkit-text-stroke:2.6mm #fff;paint-order:stroke fill;letter-spacing:.4pt}
+.orgulho{font-family:"Fredoka";font-weight:600;font-size:12pt;color:#333;margin-top:6mm}
+.nome{font-weight:500;font-size:40pt;line-height:1.05;margin-top:1mm;color:#111}
+.participou{font-family:"Fredoka";font-weight:600;font-size:10.5pt;color:#333}
+.horas{font-family:"Fredoka";font-weight:700;font-size:23pt;color:{{f.horas}};margin-top:4mm;letter-spacing:.5pt}
+.semestre{font-weight:600;font-size:13pt;margin-top:.5mm;line-height:1.15}
+.semestre sup{font-size:8pt}
+.assin{position:absolute;bottom:13mm;width:56mm;text-align:center;font-size:12pt;line-height:1.25;border-top:.3mm solid #777;padding-top:1.5mm}
+.assin.esq{left:66mm}.assin.dir{right:66mm}
+.cubo{position:absolute;right:10mm;bottom:8mm;width:46mm}
+.mascote{position:absolute;left:12mm;bottom:10mm;width:34mm}
+.mascote.passaro_azul{width:40mm;bottom:22mm}
+</style></head><body>
+<section class="pagina">
+  <div class="selo"></div>
+  <div class="cartao">
+    <img class="marca-dagua" src="{{base}}/assets/c3.png">
+    <div class="faixa"></div>
+    <img class="carimbo" src="{{base}}/assets/carimbo.png">
+    <div class="conteudo">
+      <div class="titulo">CERTIFICATE OF ATTENDANCE<br>AND COMPLETION</div>
+      <div class="orgulho">We are proud to say that</div>
+      <div class="nome">{{a.nome}}</div>
+      <div class="participou">Participated in an english speaking environment for</div>
+      <div class="horas">{{a.horas}} HOURS</div>
+      <div class="semestre">{{a.modulo}}<sup>{{a.ordinal[-2:]}}</sup> semester<br>{{a.mes}} / {{a.ano}}</div>
+    </div>
+    <div class="assin esq">Daniel Adour<br>TLW – The Learning Way</div>
+    <div class="assin dir">{{a.teacher}}<br>Teacher</div>
+    <img class="mascote {{a.mascote}}" src="{{base}}/assets/{{a.mascote}}.png">
+    <img class="cubo" src="{{base}}/assets/c{{a.modulo}}.png">
+  </div>
+</section>
+</body></html>

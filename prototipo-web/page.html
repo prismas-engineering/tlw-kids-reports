@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kids Reports TLW</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm school-office tool, friendly but precise
+   IDEA: the report itself on the desk; the form is the pen beside it
+   PICTURE: the live A4 page / certificate, large, updating as you type
+   COLOUR and TYPE: TLW blue/green/red on white; Barlow for the tool, Barlow Condensed + Fredoka on the paper
+   LAYOUT: form column left, paper preview right; stacks below 900px */
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#11151b);--panel:light-dark(#fff,#1a2029);--ink:light-dark(#18212d,#e8ecf1);--mute:light-dark(#5b6675,#9aa6b4);--line:light-dark(#dde1e7,#2b3440);--blue:#2f5f98;--blue2:light-dark(#2f5f98,#7fa8dc);--green:#3f9a46;--red:#d41b22;--desk:light-dark(#e6e8ec,#0c1015)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:16px;padding:18px max(4vw,16px);background:var(--panel);border-bottom:1px solid var(--line)}
+.top img{height:44px;border-radius:8px;background:#fff;padding:2px 6px}
+.top h1{margin:0;font-size:24px;line-height:1.1;font-weight:600}
+.top p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.tricolor{height:5px;background:linear-gradient(90deg,#4a7cc0 0 33.3%,#3f9a46 33.3% 66.6%,#d41b22 66.6%)}
+</style>
+<header class="top">
+  <img id="topLogo" alt="TLW – The Learning Way">
+  <div>
+    <h1>Kids Reports</h1>
+    <p>Preencha os dados do aluno e baixe o relatório e o certificado em PDF.</p>
+  </div>
+</header>
+<div class="tricolor"></div>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:24px;padding:24px max(4vw,16px) 48px;max-width:1400px;margin:0 auto;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.form{display:grid;gap:16px}
+.form h2,.prev h2{margin:0;font-size:18px;font-weight:600}
+.ex{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.ex button{font:500 14px Barlow,sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
+.ex button:hover{border-color:var(--blue2)}
+label{display:grid;gap:6px;font-size:14px;font-weight:500}
+.hint{font-weight:400;color:var(--mute);font-size:13px}
+input,select{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var(--blue2) 55%,transparent);outline-offset:1px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font:500 15px Barlow,sans-serif;min-height:44px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.chip{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.chip img{width:34px;height:34px;object-fit:contain}
+.aprov{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.aprov label{font-size:12px;font-weight:500;color:var(--mute);gap:3px}
+.aprov input{text-align:center;padding:8px 4px}
+.msg{font-size:14px;color:#b4232a;background:light-dark(#fdeced,#3a1d20);border-radius:10px;padding:10px 12px}
+.msg:empty{display:none}
+.acoes{display:grid;gap:8px;padding:14px}
+.status:empty{display:none}
+.btn{font:600 16px Barlow,sans-serif;min-height:48px;border-radius:12px;border:0;background:var(--blue);color:#fff;cursor:pointer;padding:0 16px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.links{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:14px;color:var(--mute)}
+.links button{font:500 14px Barlow,sans-serif;background:none;border:0;color:var(--blue2);text-decoration:underline;cursor:pointer;min-height:36px;padding:0 4px}
+.links button:disabled{opacity:.45;text-decoration:none;cursor:not-allowed}
+.status{font-size:14px;color:var(--mute);text-align:center;min-height:21px}
+.prev{display:grid;gap:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.tabs div{display:flex;gap:6px}
+.tabs button{font:500 15px Barlow,sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.desk{background:var(--desk);border-radius:14px;padding:clamp(12px,2.5vw,28px);display:flex;justify-content:center}
+.sheet{position:relative;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.18);border-radius:2px;overflow:hidden;background:#fff}
+.sheet.retrato{max-width:600px}.sheet.paisagem{max-width:860px}
+.sheet>.pg{position:absolute;left:0;top:0;transform-origin:0 0}
+.amostra{font-size:13px;color:var(--mute)}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.prev{position:static}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="wrap">
+  <form class="card form" id="form" novalidate>
+    <h2>Dados do aluno</h2>
+    <div class="ex"><span style="flex-basis:100%">Exemplos com dados ilustrativos</span>
+      <button type="button" data-ex="0">Elisa</button><button type="button" data-ex="1">Isabel</button><button type="button" data-ex="2">Ayla</button><button type="button" data-ex="3">Enzo</button>
+    </div>
+    <label>Nome completo<input id="nome" autocomplete="off" placeholder="Ex.: Ayla Sayuri Imada de Oliveira"></label>
+    <div><div style="font-size:14px;font-weight:500;margin-bottom:6px">Gênero <span class="hint">(ajusta os textos do relatório)</span></div>
+      <div class="seg" role="group" aria-label="Gênero"><button type="button" data-g="F" aria-pressed="true">Menina</button><button type="button" data-g="M" aria-pressed="false">Menino</button></div></div>
+    <div class="row">
+      <label>Turma atual<select id="turma"></select></label>
+      <label>Semestre concluído<select id="semestre"><option value="1">1º · julho</option><option value="2" selected>2º · dezembro</option></select></label>
+    </div>
+    <div class="row">
+      <label>Horas concluídas<select id="horas"></select></label>
+      <label>Ano<input id="ano" type="number" inputmode="numeric" min="2020" max="2040"></label>
+    </div>
+    <div class="chip"><img id="cuboMini" alt=""><span id="cuboTxt"></span></div>
+    <div class="row">
+      <label>Teacher<input id="teacher" autocomplete="off" placeholder="Ex.: Ms. Maitê"></label>
+      <label>Mascote do certificado<select id="mascote"><option value="coruja">Coruja</option><option value="passaro_vermelho">Pássaro vermelho</option><option value="passaro_azul">Pássaro azul</option></select></label>
+    </div>
+    <div style="display:grid;gap:8px">
+      <div style="font-size:14px;font-weight:500">Aproveitamento por semestre (%)<div class="hint">Nota da teacher para cada semestre cursado. Forma a área azul do gráfico.</div></div>
+      <div class="aprov" id="aprov"></div>
+    </div>
+  </form>
+
+  <section class="prev" aria-label="Prévia e download">
+    <div class="card acoes">
+      <button class="btn" type="button" id="bAmbos">Baixar relatório e certificado</button>
+      <div class="links"><span>ou baixe só</span><button type="button" id="bRel">o relatório</button><span>·</span><button type="button" id="bCert">o certificado</button></div>
+      <div class="msg" id="msg" role="alert"></div>
+      <div class="status" id="status" aria-live="polite"></div>
+    </div>
+    <div class="tabs" role="tablist">
+      <h2>Prévia</h2>
+      <div><button role="tab" data-v="capa" aria-selected="true">Capa</button><button role="tab" data-v="grafico" aria-selected="false">Gráfico</button><button role="tab" data-v="cert" aria-selected="false">Certificado</button></div>
+    </div>
+    <div class="desk"><div class="sheet retrato" id="sheet"></div></div>
+    <div class="amostra">A prévia mostra exatamente o que vai para o PDF. As demais seções do Kids Report (BNCC, checklists e avaliação) seguem o modelo atual.</div>
+  </section>
+</main>
+
+<style>
+/* ---------- papel: tudo abaixo é o que vai para o PDF ---------- */
+.pg{background:#fff;color:#222;font-family:"Barlow Condensed",sans-serif;overflow:hidden}
+.pg.a4{width:794px;height:1123px;position:relative}
+.pg.a4l{width:1123px;height:794px;position:relative}
+.pg .ab{position:absolute}
+.pg .topo{left:106px;top:30px;width:144px}
+.pg .rod{bottom:38px;width:100%;text-align:center;font-size:15px;font-weight:500;color:#444}
+.pg .lgr{left:64px;top:348px;width:234px}
+.pg .lin{left:317px;top:234px;width:2px;height:786px;background:#e8833a}
+.pg .col{left:344px;top:378px;width:400px}
+.pg .tit{font-style:italic;font-weight:500;font-size:29px}
+.pg .nm{font-style:italic;font-size:28px;margin-top:30px;line-height:1.1;color:#333}
+.pg .fx{position:relative;height:49px;border-radius:9px;margin-top:45px;box-shadow:0 2px 5px rgba(0,0,0,.25)}
+.pg .fx img{position:absolute;left:50%;top:50%;width:166px;transform:translate(-50%,-50%)}
+.pg .cb{display:block;width:113px;margin:60px auto 0}
+.pg .rg{display:flex;justify-content:space-between;align-items:flex-end;margin-top:38px}
+.pg .rg div{display:flex;flex-direction:column;align-items:center;width:36px}
+.pg .rg img{width:32px}.pg .rg span{font-size:10px;color:#777;margin-top:3px}
+.pg .rg .fu img{opacity:.28}.pg .rg .fu span{color:#bbb}
+.pg .rg .at img{width:40px}.pg .rg .at span{font-weight:600;color:#222;border-bottom:2px solid #e8833a}
+.pg .dt{left:106px;top:741px;font-style:italic;font-weight:600;font-size:20px}
+.pg .dt b{font-weight:600;font-variant:small-caps}
+.pg .g1{top:151px;width:100%;text-align:center;font-weight:600;font-size:23px}
+.pg .g2{top:186px;width:100%;text-align:center;font-size:15px;color:#555}
+.pg .gc{left:68px;top:226px;width:658px;height:340px}
+.pg .lg{left:90px;top:590px;width:614px;display:grid;gap:14px}
+.pg .lg div{display:grid;grid-template-columns:26px 1fr;font-size:17px;line-height:1.3}
+.pg .lg i{display:block;width:17px;height:17px;border-radius:4px;margin-top:3px}
+.pg .lg b{font-weight:600}
+/* certificado */
+.pg.cert{background:#c6c0aa;padding:30px}
+.pg .selo{inset:11px;border:4px dashed rgba(255,255,255,.7);border-radius:4px}
+.pg .ct{position:relative;width:100%;height:100%;background:#ece9df;border-radius:22px;box-shadow:0 3px 8px rgba(0,0,0,.25);overflow:hidden}
+.pg .wm{left:50%;top:56%;width:446px;transform:translate(-50%,-50%);opacity:.05}
+.pg .cfx{left:-8px;right:-8px;top:64px;height:72px;box-shadow:0 2px 5px rgba(0,0,0,.25)}
+.pg .ccr{left:50%;top:-4px;width:242px;transform:translateX(-50%)}
+.pg .cc{top:240px;width:100%;text-align:center}
+.pg .ctt{font-family:Fredoka,sans-serif;font-weight:700;font-size:36px;line-height:1.08;letter-spacing:.5px}
+.pg .cps{font-family:Fredoka,sans-serif;font-weight:600;font-size:16px;color:#333;margin-top:22px}
+.pg .cnm{font-weight:500;font-size:53px;line-height:1.08;margin:2px auto 0;white-space:nowrap;max-width:900px}
+.pg .cpa{font-family:Fredoka,sans-serif;font-weight:600;font-size:14px;color:#333}
+.pg .chr{font-family:Fredoka,sans-serif;font-weight:700;font-size:31px;margin-top:14px;letter-spacing:.6px}
+.pg .csm{font-weight:600;font-size:17px;margin-top:2px;line-height:1.2}
+.pg .csm sup{font-size:11px}
+.pg .as{bottom:48px;width:212px;text-align:center;font-size:16px;line-height:1.25;border-top:1px solid #777;padding-top:6px}
+.pg .ccb{right:38px;bottom:30px;width:174px}
+.pg .mas{left:44px;bottom:38px;width:128px}
+.pg .mas.passaro_azul{width:150px;bottom:82px}
+</style>
+
+<div id="render" aria-hidden="true" style="position:fixed;left:-20000px;top:0;pointer-events:none"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const A = /*ASSETS*/{};
+const TURMAS = ["Berçário 2","Maternal 1","Maternal 2","Pré 1","Pré 2"];
+const TOM = {1:"#a9c6e6",2:"#78a5d6",3:"#2f5f98",4:"#6dbb63",5:"#3f9a46",6:"#2b6a2b",7:"#e8656d",8:"#d41b22",9:"#9a0d12",
+  10:"linear-gradient(90deg,#4a7cc0 0 33%,#3f9a46 33% 66%,#d41b22 66%)"};
+const FAM = {azul:{fx:"#6b9ccb",tt:"#1f5a96",hr:"#6b9ccb"},verde:{fx:"#449944",tt:"#62ae62",hr:"#1c6b2c"},
+  vermelho:{fx:"#d71f26",tt:"#e84d57",hr:"#a8191f"},completo:{fx:"linear-gradient(90deg,#4a7cc0 0 33%,#449944 33% 66%,#d71f26 66%)",tt:"#1f5a96",hr:"#1f5a96"}};
+const CUBO_NOME = ["","azul claro","azul médio","azul completo","verde claro","verde médio","verde completo","vermelho claro","vermelho médio","vermelho completo","logo completa TLW"];
+const EXEMPLOS = [
+  {nome:"Elisa Barcelos Farias",genero:"F",turma:"Pré 2",semestre:2,ano:2026,horas:200,teacher:"Ms. Maitê",mascote:"coruja",aprov:[85,90]},
+  {nome:"Isabel Falcão Ramos",genero:"F",turma:"Pré 1",semestre:2,ano:2026,horas:400,teacher:"Ms. Maitê",mascote:"passaro_vermelho",aprov:[70,75,80,85]},
+  {nome:"Ayla Sayuri Imada de Oliveira",genero:"F",turma:"Pré 1",semestre:2,ano:2026,horas:600,teacher:"Ms. Maitê",mascote:"passaro_vermelho",aprov:[80,85,85,90,95,95]},
+  {nome:"Enzo Machado Simões",genero:"M",turma:"Pré 2",semestre:2,ano:2026,horas:800,teacher:"Ms. Maitê",mascote:"passaro_azul",aprov:[55,60,70,70,75,80,85,85]}];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let genero = "F", aprov = [80,80,80], vista = "capa";
+
+$("#topLogo").src = A.logo_topo;
+$("#turma").innerHTML = TURMAS.map(t => `<option>${t}</option>`).join("");
+$("#horas").innerHTML = [...Array(10)].map((_,i) => `<option value="${(i+1)*100}">${(i+1)*100} h · módulo ${i+1}</option>`).join("");
+$("#turma").value = "Pré 1"; $("#horas").value = "300"; $("#ano").value = new Date().getFullYear();
+
+function lembrar(){ try{ localStorage.setItem("tlw-kr", JSON.stringify({teacher:$("#teacher").value,mascote:$("#mascote").value,ano:$("#ano").value})); }catch(e){} }
+try{ const m = JSON.parse(localStorage.getItem("tlw-kr")||"null"); if(m){ $("#teacher").value=m.teacher||""; $("#mascote").value=m.mascote||"coruja"; if(m.ano) $("#ano").value=m.ano; } }catch(e){}
+
+function dados(){
+  const horas = +$("#horas").value, modulo = horas/100, t = TURMAS.indexOf($("#turma").value), s = +$("#semestre").value;
+  const atual = 2*t + s, entrada = atual - modulo;
+  const nome = $("#nome").value.trim().replace(/\s+/g," ");
+  return {nome, primeiro:nome.split(" ")[0]||"", genero, horas, modulo, atual, entrada, s, ano:+$("#ano").value,
+    teacher:$("#teacher").value.trim(), mascote:$("#mascote").value, aprov:aprov.slice(0,modulo),
+    familia: modulo===10 ? "completo" : ["azul","verde","vermelho"][Math.floor((modulo-1)/3)],
+    projecao: horas + 100*(10-atual), mes: s===1 ? "July" : "December",
+    ordinal: (n => n + (n%100>=11&&n%100<=13 ? "th" : ({1:"st",2:"nd",3:"rd"}[n%10]||"th")))(modulo),
+    aproveitadas: Math.round(aprov.slice(0,modulo).reduce((x,y)=>x+y,0))};
+}
+function erros(d){
+  const e = [];
+  if(!d.nome) e.push("Informe o nome do aluno.");
+  if(d.entrada < 0) e.push(`Com ${d.horas} horas, o aluno teria começado antes do Berçário 2. Confira a turma, o semestre ou as horas.`);
+  if(d.aprov.some(v => !(v>=0 && v<=100))) e.push("Os percentuais de aproveitamento devem ficar entre 0 e 100.");
+  if(!(d.ano>=2000 && d.ano<=2100)) e.push("Confira o ano.");
+  return e;
+}
+
+function camposAprov(n){
+  while(aprov.length < n) aprov.push(aprov.length ? aprov[aprov.length-1] : 80);
+  $("#aprov").innerHTML = [...Array(n)].map((_,i) => `<label>${i+1}º sem.<input type="number" inputmode="numeric" min="0" max="100" data-i="${i}" value="${aprov[i]}"></label>`).join("");
+}
+
+// ---------- páginas ----------
+function paginaCapa(d){
+  const rg = [...Array(10)].map((_,k) => { const m=k+1, c = m===d.modulo ? "at" : m>d.modulo ? "fu" : "";
+    return `<div class="${c}"><img src="${A["c"+m]}"><span>${m*100}h</span></div>`; }).join("");
+  return `<div class="pg a4"><img class="ab topo" src="${A.logo_topo}"><img class="ab lgr" src="${A.logo_grande}"><div class="ab lin"></div>
+  <div class="ab col"><div class="tit">My progress report</div><div class="nm">${esc(d.nome||"Nome do aluno")}</div>
+  <div class="fx" style="background:${TOM[d.modulo]}"><img src="${A.carimbo}"></div><img class="cb" src="${A["c"+d.modulo]}"><div class="rg">${rg}</div></div>
+  <div class="ab dt"><b>${d.mes}</b> ${d.ano} / ${d.horas}h</div><div class="ab rod">www.thelearningway.com.br</div></div>`;
+}
+function paginaGrafico(d){
+  const art = d.genero==="F" ? "da" : "do", quem = esc(d.primeiro||"criança");
+  const jorn = d.projecao > d.horas ? `, com projeção de até ${d.projecao} horas ao concluir o Pré 2 (área listrada)` : `, concluindo a Educação Infantil com ${d.horas} horas`;
+  return `<div class="pg a4"><img class="ab topo" src="${A.logo_topo}"><div class="ab g1">${esc(d.nome||"Nome do aluno")}</div>
+  <div class="ab g2">Jornada de imersão no inglês com a TLW</div><canvas class="ab gc" width="1316" height="680"></canvas>
+  <div class="ab lg">
+   <div><i style="background:#d41b22"></i><span><b>Método TLW</b>: até 1.000 horas de imersão, do Berçário 2 (18 meses) ao fim do Pré 2 (6 anos).</span></div>
+   <div><i style="background:#3f9a46"></i><span><b>Jornada ${art} ${quem}</b>: ${d.horas} horas com a TLW até o momento${jorn}.</span></div>
+   <div><i style="background:#4a7cc0"></i><span><b>Aproveitamento estimado</b>: cerca de ${d.aproveitadas} horas efetivamente aproveitadas, conforme a avaliação das teachers a cada semestre.</span></div>
+  </div><div class="ab rod">www.thelearningway.com.br</div></div>`;
+}
+function paginaCert(d){
+  const f = FAM[d.familia], sh = [...Array(16)].map((_,k)=>{const a=k*Math.PI/8;return `${(Math.cos(a)*4).toFixed(1)}px ${(Math.sin(a)*4).toFixed(1)}px 0 #fff`}).join(",");
+  return `<div class="pg a4l cert"><div class="ab selo"></div><div class="ct">
+  <img class="ab wm" src="${A.c3}" style="filter:grayscale(1)"><div class="ab cfx" style="background:${f.fx}"></div><img class="ab ccr" src="${A.carimbo}">
+  <div class="ab cc"><div class="ctt" style="color:${f.tt};text-shadow:${sh}">CERTIFICATE OF ATTENDANCE<br>AND COMPLETION</div>
+  <div class="cps">We are proud to say that</div><div class="cnm">${esc(d.nome||"Nome do aluno")}</div>
+  <div class="cpa">Participated in an english speaking environment for</div>
+  <div class="chr" style="color:${f.hr}">${d.horas} HOURS</div>
+  <div class="csm">${d.modulo}<sup>${d.ordinal.slice(-2)}</sup> semester<br>${d.mes} / ${d.ano}</div></div>
+  <div class="ab as" style="left:250px">Daniel Adour<br>TLW – The Learning Way</div>
+  <div class="ab as" style="right:250px">${esc(d.teacher||"Teacher")}<br>Teacher</div>
+  <img class="ab mas ${d.mascote}" src="${A[d.mascote]}"><img class="ab ccb" src="${A["c"+d.modulo]}"></div></div>`;
+}
+
+function desenhaGrafico(cv, d){
+  const ctx = cv.getContext("2d"), W = 658, H = 340; ctx.setTransform(2,0,0,2,0,0); ctx.clearRect(0,0,W,H);
+  const L=52,R=16,T=16,B=46,w=W-L-R,h=H-T-B, x=i=>L+w*i/10, y=v=>T+h*(1-v/1000);
+  const F = (wt,sz) => `${wt} ${sz}px "Barlow Condensed", sans-serif`;
+  TURMAS.forEach((n,k)=>{ if(k%2===0){ctx.fillStyle="#f4f2ec";ctx.fillRect(x(2*k),T,w/5,h);} ctx.fillStyle="#444";ctx.font=F(500,13);ctx.textAlign="center";ctx.fillText(n,x(2*k+1),H-26); });
+  ctx.textAlign="right";ctx.font=F(400,11);
+  for(let v=0;v<=1000;v+=200){ ctx.strokeStyle="#d9d6cc";ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(L,y(v));ctx.lineTo(W-R,y(v));ctx.stroke(); ctx.fillStyle="#666";ctx.fillText(v,L-8,y(v)+4); }
+  ctx.save();ctx.translate(14,T+h/2);ctx.rotate(-Math.PI/2);ctx.textAlign="center";ctx.fillStyle="#555";ctx.font=F(400,12);ctx.fillText("Horas de imersão",0,0);ctx.restore();
+  const area = (pts, fill) => { ctx.beginPath(); ctx.moveTo(x(pts[0][0]),y(0)); pts.forEach(([i,v])=>ctx.lineTo(x(i),y(v))); ctx.lineTo(x(pts[pts.length-1][0]),y(0)); ctx.closePath(); ctx.fillStyle=fill; ctx.fill(); };
+  const e=d.entrada, n=d.atual, rng=(a,b)=>Array.from({length:b-a+1},(_,k)=>a+k);
+  ctx.globalAlpha=.9; area(rng(0,10).map(i=>[i,100*i]),"#d41b22"); ctx.globalAlpha=1;
+  if(e>=0){
+    if(n<10){ const pc=document.createElement("canvas");pc.width=pc.height=8;const p=pc.getContext("2d");p.fillStyle="#bfe3c2";p.fillRect(0,0,8,8);p.strokeStyle="#3f9a46";p.lineWidth=1.3;p.beginPath();p.moveTo(0,8);p.lineTo(8,0);p.moveTo(-2,2);p.lineTo(2,-2);p.moveTo(6,10);p.lineTo(10,6);p.stroke();
+      area(rng(n,10).map(i=>[i,100*(i-e)]), ctx.createPattern(pc,"repeat")); }
+    area(rng(e,n).map(i=>[i,100*(i-e)]),"#3f9a46");
+    let ac=0; area([[e,0],...d.aprov.map((p,k)=>[e+k+1,ac+=p])],"#4a7cc0");
+    ctx.strokeStyle="#333";ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x(n),T-2);ctx.lineTo(x(n),y(0));ctx.stroke();ctx.setLineDash([]);
+    const lab=`${d.mes} ${d.ano}`; ctx.font=F(600,12); ctx.textAlign = n>=9 ? "right" : "center"; const lx = n>=9 ? x(n)-5 : x(n);
+    ctx.lineWidth=4;ctx.strokeStyle="#fff";ctx.strokeText(lab,lx,T+11);ctx.fillStyle="#333";ctx.fillText(lab,lx,T+11);
+    [[d.horas,"#1c6b2c"],[d.aproveitadas,"#2f5f98"]].forEach(([v,c])=>{ctx.beginPath();ctx.arc(x(n),y(v),4,0,7);ctx.fillStyle="#fff";ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=c;ctx.stroke();});
+  }
+  ctx.strokeStyle="#888";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(L,y(0));ctx.lineTo(W-R,y(0));ctx.stroke();
+  ctx.fillStyle="#555";ctx.font=F(400,12);ctx.textAlign="center";ctx.fillText("Jornada na Educação Infantil (18 meses aos 6 anos)",L+w/2,H-6);
+}
+function ajustaNome(root){ const el=root.querySelector(".cnm"); if(!el) return; let s=53; el.style.fontSize=s+"px"; while(el.scrollWidth>900 && s>28){ s-=1; el.style.fontSize=s+"px"; } }
+function monta(alvo, html, d){ alvo.innerHTML = html; const cv = alvo.querySelector("canvas"); if(cv) desenhaGrafico(cv,d); ajustaNome(alvo); return alvo.firstElementChild; }
+
+// ---------- prévia ----------
+const sheet = $("#sheet");
+function escala(){ const pg = sheet.firstElementChild; if(!pg) return; const k = sheet.clientWidth / pg.offsetWidth; pg.style.transform = `scale(${k})`; sheet.style.height = (pg.offsetHeight*k)+"px"; }
+const ro = new ResizeObserver(escala); ro.observe(sheet);
+function atualiza(){
+  const d = dados(), e = erros(d);
+  $("#cuboMini").src = A["c"+d.modulo]; $("#cuboTxt").textContent = `Cubo do módulo ${d.modulo}: ${CUBO_NOME[d.modulo]} · ${d.ordinal} semester`;
+  $("#msg").textContent = e.filter(m => d.nome || !m.startsWith("Informe")).join(" ");
+  const ok = !e.length; ["#bAmbos","#bRel","#bCert"].forEach(b => $(b).disabled = !ok || ocupado);
+  sheet.className = "sheet " + (vista==="cert" ? "paisagem" : "retrato");
+  monta(sheet, vista==="capa" ? paginaCapa(d) : vista==="grafico" ? paginaGrafico(d) : paginaCert(d), d);
+  escala();
+}
+
+// ---------- PDF ----------
+let ocupado = false, downloads = null;
+if(window.claude && claude.use) claude.use("downloads").then(x => { downloads = x; }).catch(()=>{});
+async function pdfDe(htmls, d, paisagem){
+  const { jsPDF } = window.jspdf, doc = new jsPDF({orientation: paisagem ? "l" : "p", unit:"mm", format:"a4"});
+  const r = $("#render");
+  for(let k=0;k<htmls.length;k++){
+    const pg = monta(r, htmls[k], d);
+    await Promise.all([...pg.querySelectorAll("img")].map(im => im.complete ? 0 : new Promise(ok => { im.onload = im.onerror = ok; })));
+    const c = await html2canvas(pg, {scale:2.2, backgroundColor:"#ffffff", logging:false});
+    if(k) doc.addPage("a4", paisagem ? "l" : "p");
+    doc.addImage(c.toDataURL("image/jpeg",0.93), "JPEG", 0, 0, paisagem?297:210, paisagem?210:297);
+  }
+  r.innerHTML = "";
+  return doc.output("blob");
+}
+async function salva(nome, blob){
+  if(downloads){ await downloads.save({filename:nome, data:blob}); return; }
+  if(window.claude) throw {code:"unavailable"};
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+}
+async function baixar(quais){
+  const d = dados(); if(erros(d).length || ocupado) return;
+  ocupado = true; atualiza(); const st = $("#status"), base = `${d.nome} - ${d.horas}h`;
+  try{
+    await document.fonts.ready;
+    if(quais.includes("rel")){ st.textContent = "Gerando o relatório…"; const b = await pdfDe([paginaCapa(d),paginaGrafico(d)], d, false); st.textContent = "Confirme o download do relatório."; await salva(`Kids Report - ${base}.pdf`, b); }
+    if(quais.includes("cert")){ st.textContent = "Gerando o certificado…"; const b = await pdfDe([paginaCert(d)], d, true); st.textContent = "Confirme o download do certificado."; await salva(`Certificado - ${base}.pdf`, b); }
+    st.textContent = quais.length>1 ? "Relatório e certificado baixados." : quais[0]==="rel" ? "Relatório baixado." : "Certificado baixado.";
+  }catch(err){
+    const c = err && err.code;
+    st.textContent = c==="declined" ? "Download cancelado." : c==="rate_limited" ? "Já há uma confirmação aberta. Conclua-a e tente de novo."
+      : c==="host_unavailable" ? "Este aplicativo não salva arquivos. Abra a página no navegador ou no computador."
+      : c==="unavailable" || c==="not_granted" ? "O download não está disponível nesta visualização. Abra a página pelo link no navegador."
+      : "Não foi possível gerar o PDF. Tente novamente.";
+  }finally{ ocupado = false; atualiza(); }
+}
+
+// ---------- eventos ----------
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => { genero = b.dataset.g; document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x===b)); atualiza(); }));
+document.querySelectorAll(".tabs [role=tab]").forEach(b => b.addEventListener("click", () => { vista = b.dataset.v; document.querySelectorAll(".tabs [role=tab]").forEach(x => x.setAttribute("aria-selected", x===b)); atualiza(); }));
+$("#horas").addEventListener("change", () => { camposAprov(+$("#horas").value/100); atualiza(); });
+$("#aprov").addEventListener("input", ev => { const i = +ev.target.dataset.i; aprov[i] = ev.target.value==="" ? NaN : +ev.target.value; atualiza(); });
+["#nome","#turma","#semestre","#ano","#teacher","#mascote"].forEach(s => $(s).addEventListener("input", () => { lembrar(); atualiza(); }));
+$("#form").addEventListener("submit", ev => ev.preventDefault());
+document.querySelectorAll("[data-ex]").forEach(b => b.addEventListener("click", () => {
+  const x = EXEMPLOS[+b.dataset.ex]; $("#nome").value=x.nome; $("#turma").value=x.turma; $("#semestre").value=x.semestre; $("#ano").value=x.ano;
+  $("#horas").value=x.horas; $("#teacher").value=x.teacher; $("#mascote").value=x.mascote; aprov=x.aprov.slice(); genero=x.genero;
+  document.querySelectorAll(".seg button").forEach(s => s.setAttribute("aria-pressed", s.dataset.g===genero)); camposAprov(x.horas/100); atualiza(); }));
+$("#bAmbos").addEventListener("click", () => baixar(["rel","cert"]));
+$("#bRel").addEventListener("click", () => baixar(["rel"]));
+$("#bCert").addEventListener("click", () => baixar(["cert"]));
+
+camposAprov(3); atualiza();
+document.fonts.ready.then(atualiza);
+}
+</script>
+</body>
+</html>

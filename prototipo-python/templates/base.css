@@ -1,0 +1,13 @@
+@font-face{font-family:"Barlow Condensed";font-weight:400;src:url(../fonts/barlow-condensed-latin-400-normal.woff2)}
+@font-face{font-family:"Barlow Condensed";font-weight:400;font-style:italic;src:url(../fonts/barlow-condensed-latin-400-italic.woff2)}
+@font-face{font-family:"Barlow Condensed";font-weight:500;src:url(../fonts/barlow-condensed-latin-500-normal.woff2)}
+@font-face{font-family:"Barlow Condensed";font-weight:500;font-style:italic;src:url(../fonts/barlow-condensed-latin-500-italic.woff2)}
+@font-face{font-family:"Barlow Condensed";font-weight:600;src:url(../fonts/barlow-condensed-latin-600-normal.woff2)}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-style:italic;src:url(../fonts/barlow-condensed-latin-600-italic.woff2)}
+@font-face{font-family:"Fredoka";font-weight:600;src:url(../fonts/fredoka-latin-600-normal.woff2)}
+@font-face{font-family:"Fredoka";font-weight:700;src:url(../fonts/fredoka-latin-700-normal.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+body{font-family:"Barlow Condensed",sans-serif;color:#222;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pagina{position:relative;overflow:hidden;page-break-after:always;break-after:page;background:#fff}
+.pagina:last-child{page-break-after:auto;break-after:auto}

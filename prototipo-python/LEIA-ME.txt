@@ -1,0 +1,13 @@
+Protótipo - Gerador de Kids Reports e certificados TLW
+
+1. Preencha alunos.xlsx (uma linha por aluno; instruções na aba "Como preencher").
+2. Rode:  python3 gerar.py
+3. Os PDFs saem na pasta "saida" (relatório com capa e gráfico + certificado de cada aluno).
+
+Regras aplicadas automaticamente:
+- Horas concluídas / 100 = módulo -> cubo, cor da faixa, régua da capa e "Nth semester".
+- Turma atual + semestre -> ponto da jornada (Berçário 2 ao Pré 2) e projeção de horas até o fim do Pré 2.
+- Aproveitamento por semestre (%) -> área azul do gráfico.
+
+Requisitos: Python 3 com openpyxl, jinja2 e playwright (python -m playwright install chromium).
+Os percentuais de aproveitamento da planilha de exemplo são ilustrativos.
