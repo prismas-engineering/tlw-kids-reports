@@ -10,6 +10,7 @@ import { normalizarEmail } from "./login";
 import { filtroTurmas } from "./dados";
 import { TEXTOS_PADRAO } from "@/data/textos-padrao";
 import { aplicarGenero } from "@/domain/genero";
+import { sugerirGenero } from "@/domain/sugestaoGenero";
 import { importarAlunos, type AlunoImportado, type ErroImportacao } from "@/domain/importacao";
 import { SERIES, validarHoras, type Semestre, type Serie } from "@/domain/jornada";
 
@@ -195,6 +196,21 @@ export async function atualizarAluno(alunoId: string, dados: { nome: string; ape
     await db.aluno.update({ where: { id: alunoId }, data: d });
     revalidatePath("/coordenacao/alunos");
     return { ok: true };
+  } catch (e) {
+    return falha(e);
+  }
+}
+
+/** Aplica a sugestão de gênero (pelo primeiro nome) a quem ainda está sem. A sugestão é recalculada aqui no servidor. */
+export async function aplicarSugestoesGenero(): Promise<Resultado<{ aplicados: number }>> {
+  try {
+    await exigirCoordenacao();
+    const semGenero = await db.aluno.findMany({ where: { genero: null }, select: { id: true, nome: true } });
+    const comSugestao = semGenero.map((a) => ({ id: a.id, genero: sugerirGenero(a.nome) })).filter((a) => a.genero);
+    await db.$transaction(comSugestao.map((a) => db.aluno.update({ where: { id: a.id }, data: { genero: a.genero } })));
+    revalidatePath("/coordenacao/alunos");
+    revalidatePath("/coordenacao");
+    return { ok: true, aplicados: comSugestao.length };
   } catch (e) {
     return falha(e);
   }

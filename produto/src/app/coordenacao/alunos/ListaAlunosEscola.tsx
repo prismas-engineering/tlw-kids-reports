@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { atualizarAluno } from "@/server/acoes-coordenacao";
+import { useMemo, useState, useTransition } from "react";
+import { aplicarSugestoesGenero, atualizarAluno } from "@/server/acoes-coordenacao";
+import { sugerirGenero } from "@/domain/sugestaoGenero";
 import s from "../coord.module.css";
 
 type Linha = { id: string; nome: string; apelido: string; genero: "F" | "M" | null; turma: string | null };
@@ -11,6 +12,19 @@ export default function ListaAlunosEscola({ alunos }: { alunos: Linha[] }) {
   const [soSemGenero, setSoSemGenero] = useState(alunos.some((a) => !a.genero));
   const [dados, setDados] = useState(alunos);
   const [estado, setEstado] = useState<Record<string, string>>({});
+  const [aplicando, startAplicar] = useTransition();
+  const [aviso, setAviso] = useState<string | null>(null);
+  const comSugestao = dados.filter((a) => !a.genero && sugerirGenero(a.nome));
+
+  function aplicarSugestoes() {
+    setAviso(null);
+    startAplicar(async () => {
+      const r = await aplicarSugestoesGenero().catch(() => ({ ok: false as const, erro: "Sem conexão." }));
+      if (!r.ok) return setAviso(r.erro);
+      setDados((d) => d.map((a) => (!a.genero && sugerirGenero(a.nome) ? { ...a, genero: sugerirGenero(a.nome) } : a)));
+      setAviso(`${r.aplicados} ${r.aplicados === 1 ? "gênero aplicado" : "gêneros aplicados"}. Os que sobraram na lista precisam ser escolhidos à mão.`);
+    });
+  }
 
   const visiveis = useMemo(() => {
     const b = busca.trim().toLowerCase();
@@ -31,6 +45,21 @@ export default function ListaAlunosEscola({ alunos }: { alunos: Linha[] }) {
   }
 
   return (
+    <>
+    {comSugestao.length > 0 && (
+      <section className="card" style={{ marginTop: 16, padding: "16px 20px", display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap", borderColor: "var(--blue-100)", background: "var(--blue-50)" }}>
+        <div style={{ flex: 1, minWidth: 260 }}>
+          <strong style={{ fontWeight: 600 }}>{comSugestao.length} alunos com gênero sugerido pelo nome</strong>
+          <p className="small" style={{ margin: "4px 0 0", color: "var(--ink-2)" }}>
+            Confira a coluna “Sugestão” abaixo e aplique todas de uma vez. Depois, é só corrigir algum caso, se houver. Nomes ambíguos ficam para escolher à mão.
+          </p>
+        </div>
+        <button className="btn btn--primary" type="button" onClick={aplicarSugestoes} disabled={aplicando}>
+          {aplicando ? "Aplicando…" : `Aplicar as sugestões (${comSugestao.length})`}
+        </button>
+      </section>
+    )}
+    {aviso && <p className={s.ok} style={{ marginTop: 12 }} role="status">{aviso}</p>}
     <section className="card" style={{ marginTop: 16 }}>
       <div className="card__head">
         <input
@@ -48,7 +77,7 @@ export default function ListaAlunosEscola({ alunos }: { alunos: Linha[] }) {
         <p className="muted" style={{ padding: "16px 20px", margin: 0 }}>Nenhum aluno nesta lista.</p>
       ) : (
         <table className={s.tabela}>
-          <thead><tr><th>Nome</th><th>Apelido</th><th>Gênero</th><th>Turma mais recente</th><th /></tr></thead>
+          <thead><tr><th>Nome</th><th>Apelido</th><th>Gênero</th><th>Sugestão</th><th>Turma mais recente</th><th /></tr></thead>
           <tbody>
             {visiveis.map((a) => (
               <tr key={a.id}>
@@ -73,6 +102,9 @@ export default function ListaAlunosEscola({ alunos }: { alunos: Linha[] }) {
                     <option value="M">Menino</option>
                   </select>
                 </td>
+                <td className="small">
+                  {a.genero ? "" : sugerirGenero(a.nome) === "F" ? "Menina" : sugerirGenero(a.nome) === "M" ? "Menino" : <span className="muted">escolher à mão</span>}
+                </td>
                 <td className="muted small">{a.turma ?? "Sem turma"}</td>
                 <td className="small" style={{ color: estado[a.id]?.startsWith("✓") ? "var(--green)" : "var(--red)" }}>{estado[a.id] ?? ""}</td>
               </tr>
@@ -81,5 +113,6 @@ export default function ListaAlunosEscola({ alunos }: { alunos: Linha[] }) {
         </table>
       )}
     </section>
+    </>
   );
 }

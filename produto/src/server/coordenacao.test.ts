@@ -119,6 +119,20 @@ describe("coordenação", () => {
     expect((await db.aluno.findUniqueOrThrow({ where: { id: outro.id } })).genero).toBe("M");
   });
 
+  it("aplica a sugestão de gênero só a quem está sem e tem nome reconhecido", async () => {
+    const escolaId = (await db.escola.findFirstOrThrow()).id;
+    const [bia, ariel] = await Promise.all([
+      db.aluno.create({ data: { escolaId, nome: "Beatriz Nunes", apelido: "Bia" } }),
+      db.aluno.create({ data: { escolaId, nome: "Ariel Souza", apelido: "Ariel" } }),
+    ]);
+    const r = await acoes.aplicarSugestoesGenero();
+    expect(r.ok && r.aplicados).toBe(1);
+    expect((await db.aluno.findUniqueOrThrow({ where: { id: bia.id } })).genero).toBe("F");
+    expect((await db.aluno.findUniqueOrThrow({ where: { id: ariel.id } })).genero).toBeNull();
+    logarComo(ana);
+    expect((await acoes.aplicarSugestoesGenero()).ok).toBe(false);
+  });
+
   it("teacher não edita cadastro de aluno", async () => {
     logarComo(ana);
     const a = await db.aluno.findFirstOrThrow();
