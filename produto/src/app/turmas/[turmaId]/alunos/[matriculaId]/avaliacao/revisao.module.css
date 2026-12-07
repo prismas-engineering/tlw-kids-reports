@@ -64,3 +64,17 @@
 .dica { color: var(--amber) !important; font-size: 14px; }
 .botoesInicio { display: flex; gap: 10px; flex-wrap: wrap; }
 .adicionar { margin: 4px 0 0 4px; }
+
+@media (max-width: 1000px) {
+  .grid { grid-template-columns: 1fr; }
+  .lateral { position: static; }
+}
+@media (max-width: 760px) {
+  .texto { padding: 16px 14px 20px; font-size: 15px; }
+  .individual { padding: 22px 4px 6px; }
+  .gerar { padding: 24px 16px; }
+  .botoesInicio { flex-direction: column; align-self: stretch; }
+  .vazio { padding: 20px 16px; }
+  .grid { padding-bottom: 120px; }
+  .acoes { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)) !important; background: var(--panel); border-top: 1px solid var(--line); box-shadow: 0 -4px 12px rgb(23 32 43 / 8%); z-index: 15; gap: 4px !important; }
+}

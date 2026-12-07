@@ -65,3 +65,28 @@
 .acoes { gap: 8px; }
 .erroSalvar { color: var(--red); }
 .avisoAprovada { background: var(--amber-50); color: var(--amber); border-radius: var(--radius); padding: 12px 16px; font-size: 14px; }
+
+@media (max-width: 1000px) {
+  .grid { grid-template-columns: 1fr; }
+  .lateral { position: static; }
+}
+@media (max-width: 760px) {
+  /* Atalhos das seções numa linha só, com rolagem lateral. */
+  .secoes { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 8px 12px; scrollbar-width: none; }
+  .secoes a { white-space: nowrap; }
+  .secao { scroll-margin-top: 110px; }
+  .itens li {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "cod antes" "desc desc" "seg seg";
+    gap: 6px 10px; padding: 12px 16px;
+  }
+  .codigo { grid-area: cod; }
+  .itens p { grid-area: desc; }
+  .antes { grid-area: antes; }
+  .itens li > :global(.seg) { grid-area: seg; justify-self: end; }
+  .checks li { padding: 10px 16px; }
+  /* Ação principal sempre à mão, presa no rodapé da tela. */
+  .grid { padding-bottom: 120px; }
+  .acoes { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)) !important; background: var(--panel); border-top: 1px solid var(--line); box-shadow: 0 -4px 12px rgb(23 32 43 / 8%); z-index: 15; gap: 4px !important; }
+  .acoes > a:global(.btn--ghost) { display: none; }
+}

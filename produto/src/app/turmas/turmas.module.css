@@ -7,3 +7,8 @@
 .turma:hover { border-color: #9dbbdc; }
 .vazio { padding: 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .vazio p { margin: 0; }
+
+@media (max-width: 760px) {
+  .titulo { font-size: 28px; }
+  .grade { grid-template-columns: 1fr; }
+}

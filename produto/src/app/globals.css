@@ -139,3 +139,19 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 .legend .d { background: var(--mark-d-bg); color: var(--mark-d); }
 .legend .c { background: var(--mark-c-bg); color: var(--mark-c); }
 .btn[aria-disabled="true"] { pointer-events: none; opacity: .5; }
+
+/* ---------- Telas pequenas (celular e tablet em pé) ---------- */
+@media (max-width: 760px) {
+  body { font-size: 15.5px; }
+  .topbar { padding: 0 12px; gap: 8px; }
+  .topbar__brand span, .topbar__nome { display: none; }
+  .topbar__brand img { height: 26px; }
+  .page { padding: 16px 12px 48px; }
+  .card__head { padding: 14px 16px; flex-wrap: wrap; }
+  .card__body { padding: 14px 16px; }
+  .btn { min-height: 44px; }
+  .btn--sm { min-height: 38px; }
+  .seg button { width: 52px; height: 42px; }
+  .chip { min-height: 38px; }
+  .legend { flex-wrap: wrap; gap: 8px 14px; }
+}

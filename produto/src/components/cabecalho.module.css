@@ -19,3 +19,15 @@
 }
 .etapas li[aria-current="step"] a { color: var(--blue); border-color: #9dbbdc; background: var(--blue-50); font-weight: 500; }
 .etapas li[aria-current="step"] b { background: var(--blue); color: #fff; }
+
+@media (max-width: 760px) {
+  .linha { flex-wrap: wrap; gap: 8px; }
+  .pager { width: 100%; justify-content: space-between; }
+  .aluno { flex-wrap: wrap; gap: 10px 12px; }
+  .aluno img { width: 40px; height: 40px; }
+  .aluno h1 { font-size: 24px; }
+  .aluno > div { flex: 1; min-width: 0; }
+  .etapas { margin: 0; width: 100%; }
+  .etapas li { flex: 1; }
+  .etapas a { justify-content: center; padding: 8px 10px; }
+}

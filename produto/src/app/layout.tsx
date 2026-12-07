@@ -53,7 +53,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               )}
               <div className="topbar__user">
                 <span className="avatar">{iniciais(usuario.nome)}</span>
-                <span>
+                <span className="topbar__nome">
                   {usuario.nome}
                   <br />
                   <span className="muted small">{usuario.papel === "COORDENACAO" ? "Coordenação" : "Teacher"}</span>
