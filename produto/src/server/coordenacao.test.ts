@@ -125,6 +125,13 @@ describe("coordenação", () => {
     expect((await acoes.atualizarAluno(a.id, { nome: a.nome, apelido: "X", genero: null })).ok).toBe(false);
   });
 
+  it("corrige nome e série da turma, recusando série incompatível com as horas", async () => {
+    // A turma do seed tem alunos com 800 horas: no Pré 1 do 2º semestre o máximo é 800; no Maternal 1, 400.
+    expect((await acoes.atualizarTurma(turmaAtualId, { nome: "Pré 1 B", serie: "MATERNAL_1" })).ok).toBe(false);
+    expect((await acoes.atualizarTurma(turmaAtualId, { nome: "Pré 1 Azul", serie: "PRE_2" })).ok).toBe(true);
+    expect(await db.turma.findUniqueOrThrow({ where: { id: turmaAtualId } })).toMatchObject({ nome: "Pré 1 Azul", serie: "PRE_2" });
+  });
+
   it("a teacher edita o conteúdo da própria turma", async () => {
     logarComo(ana);
     const r = await acoes.salvarConteudoTurma(turmaAtualId, { temas: ["Farm animals", " "], acoes: ["Feeding"], resumoSemestre: "Histórias da fazenda." });

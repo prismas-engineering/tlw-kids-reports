@@ -3,10 +3,35 @@ import { exigirCoordenacao } from "@/server/sessao";
 import { db } from "@/server/db";
 import { NOME_SERIE, type Serie } from "@/domain/jornada";
 import FormEscola from "./FormEscola";
+import { primeirosPassos, proximoPeriodo } from "@/domain/primeirosPassos";
 import s from "./coord.module.css";
 
 export default async function CoordenacaoPage() {
   await exigirCoordenacao();
+  const proximo = proximoPeriodo(new Date());
+  const [alunosSemGenero, turmasAConfirmar, teachersAtivas, textosSalvos, turmaDoProximo] = await Promise.all([
+    db.aluno.count({ where: { genero: null } }),
+    db.turma.findMany({ where: { nome: { contains: "a confirmar", mode: "insensitive" } }, select: { id: true, nome: true } }),
+    db.usuario.count({ where: { papel: "TEACHER", ativo: true } }),
+    db.textoPadrao.count(),
+    db.turma.findFirst({
+      where: { OR: [{ ano: { gt: proximo.ano } }, { ano: proximo.ano, semestre: { gte: proximo.semestre } }] },
+      orderBy: [{ ano: "asc" }, { semestre: "asc" }, { criadaEm: "asc" }],
+      include: { _count: { select: { matriculas: true } } },
+    }),
+  ]);
+  const passos = primeirosPassos({
+    alunosSemGenero,
+    turmasAConfirmar,
+    teachersAtivas,
+    textosRevisados: textosSalvos > 0,
+    proximo,
+    turmaDoProximo: turmaDoProximo
+      ? { id: turmaDoProximo.id, nome: turmaDoProximo.nome, alunos: turmaDoProximo._count.matriculas, temTeacher: Boolean(turmaDoProximo.teacherId) }
+      : null,
+  });
+  const feitos = passos.filter((x) => x.feito).length;
+  const proximoPasso = passos.find((x) => !x.feito);
   const [escola, turmas, usuarios] = await Promise.all([
     db.escola.findFirst({ orderBy: { criadaEm: "asc" } }),
     db.turma.findMany({
@@ -20,6 +45,32 @@ export default async function CoordenacaoPage() {
     <main className="page">
       <h1 className={s.titulo}>Coordenação</h1>
       <p className="muted">Cadastre as turmas e os alunos do semestre, as teachers e os textos padrão do relatório.</p>
+
+      {proximoPasso ? (
+        <section className={`card ${s.passos}`} aria-label="Primeiros passos">
+          <div className={s.passosHead}>
+            <h2>Primeiros passos</h2>
+            <span className="muted small">{feitos} de {passos.length} concluídos</span>
+          </div>
+          <div className="bar bar--ok"><i style={{ width: `${(feitos / passos.length) * 100}%` }} /></div>
+          <ol className={s.passosLista}>
+            {passos.map((p) => (
+              <li key={p.id} className={p.feito ? s.passoFeito : p === proximoPasso ? s.passoAtual : undefined}>
+                <span className={s.passoMarca} aria-hidden>{p.feito ? "✓" : ""}</span>
+                <div>
+                  <strong>{p.titulo}</strong>
+                  <p className="muted small">{p.detalhe}</p>
+                </div>
+                {!p.feito && (
+                  <Link className={`btn btn--sm ${p === proximoPasso ? "btn--primary" : ""}`} href={p.acao.href}>{p.acao.rotulo}</Link>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : (
+        <p className={s.ok} style={{ marginTop: 12 }}>✓ Tudo pronto para o {proximo.semestre}º semestre de {proximo.ano}.</p>
+      )}
 
       <div className={s.grade}>
         <div className={`card ${s.bloco}`}>

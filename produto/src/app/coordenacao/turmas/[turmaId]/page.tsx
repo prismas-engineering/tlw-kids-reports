@@ -23,6 +23,8 @@ export default async function TurmaCoordenacaoPage({ params }: { params: Promise
       <p className="muted">{NOME_SERIE[turma.serie as Serie]} · {turma.semestre}º semestre de {turma.ano} · <Link href={`/turmas/${turma.id}`}>abrir a turma</Link></p>
       <GestaoTurma
         turmaId={turma.id}
+        nome={turma.nome}
+        serie={turma.serie}
         teacherId={turma.teacherId}
         teachers={teachers.map((t) => ({ id: t.id, nome: t.assinatura ? `${t.nome} (${t.assinatura})` : t.nome }))}
         alunos={turma.matriculas.map((m) => ({

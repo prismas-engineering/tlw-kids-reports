@@ -2,19 +2,24 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { definirTeacher, importarAlunosNaTurma, removerMatricula, type PreviaImportacao } from "@/server/acoes-coordenacao";
+import { atualizarTurma, definirTeacher, importarAlunosNaTurma, removerMatricula, type PreviaImportacao } from "@/server/acoes-coordenacao";
+import { NOME_SERIE, SERIES } from "@/domain/jornada";
 import s from "../../coord.module.css";
 
 type Aluno = { matriculaId: string; nome: string; apelido: string; genero: "F" | "M" | null; horas: number; removivel: boolean };
 
 const SITUACAO = { novo: "Novo aluno", "ja-cadastrado": "Já cadastrado: confira se é a mesma criança (o histórico continua)", "ja-na-turma": "Já está na turma" };
 
-export default function GestaoTurma(p: { turmaId: string; teacherId: string | null; teachers: { id: string; nome: string }[]; alunos: Aluno[] }) {
+export default function GestaoTurma(p: {
+  turmaId: string; nome: string; serie: string; teacherId: string | null; teachers: { id: string; nome: string }[]; alunos: Aluno[];
+}) {
   const router = useRouter();
   const [pendente, start] = useTransition();
   const [texto, setTexto] = useState("");
   const [previa, setPrevia] = useState<PreviaImportacao | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; texto: string } | null>(null);
+  const [nomeTurma, setNomeTurma] = useState(p.nome);
+  const [serie, setSerie] = useState(p.serie);
 
   function rodar(fn: () => Promise<{ ok: boolean; erro?: string }>, sucesso?: string) {
     setMsg(null);
@@ -52,6 +57,27 @@ export default function GestaoTurma(p: { turmaId: string; teacherId: string | nu
 
   return (
     <>
+      <section className="card" style={{ marginTop: 16 }}>
+        <div className="card__head"><h2>Turma</h2></div>
+        <div className={s.form}>
+          <div className={s.linha}>
+            <label className={s.campo}>Nome<input value={nomeTurma} onChange={(e) => setNomeTurma(e.target.value)} /></label>
+            <label className={s.campo}>
+              Série
+              <select value={serie} onChange={(e) => setSerie(e.target.value)}>
+                {SERIES.map((x) => <option key={x} value={x}>{NOME_SERIE[x]}</option>)}
+              </select>
+            </label>
+          </div>
+          <div className={s.acoes}>
+            <button className="btn btn--sm" type="button" disabled={pendente || (nomeTurma === p.nome && serie === p.serie)}
+              onClick={() => rodar(() => atualizarTurma(p.turmaId, { nome: nomeTurma, serie }), "Turma atualizada.")}>
+              Salvar nome e série
+            </button>
+          </div>
+        </div>
+      </section>
+
       <section className="card" style={{ marginTop: 16 }}>
         <div className="card__head"><h2>Teacher da turma</h2></div>
         <div className={s.form}>

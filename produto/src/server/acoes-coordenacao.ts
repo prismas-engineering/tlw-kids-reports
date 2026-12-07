@@ -10,7 +10,7 @@ import { filtroTurmas } from "./dados";
 import { TEXTOS_PADRAO } from "@/data/textos-padrao";
 import { aplicarGenero } from "@/domain/genero";
 import { importarAlunos, type AlunoImportado, type ErroImportacao } from "@/domain/importacao";
-import { SERIES, type Semestre, type Serie } from "@/domain/jornada";
+import { SERIES, validarHoras, type Semestre, type Serie } from "@/domain/jornada";
 
 export type Resultado<T = object> = ({ ok: true } & T) | { ok: false; erro: string };
 
@@ -59,6 +59,29 @@ export async function criarTurma(form: FormData): Promise<Resultado<{ turmaId: s
     });
     revalidatePath("/turmas");
     return { ok: true, turmaId: turma.id };
+  } catch (e) {
+    return falha(e);
+  }
+}
+
+/** Corrige o nome e a série da turma. Recusa se as horas de algum aluno ficarem impossíveis na nova série. */
+export async function atualizarTurma(turmaId: string, dados: { nome: string; serie: string }): Promise<Resultado> {
+  try {
+    await exigirCoordenacao();
+    const d = z.object({ nome: z.string().trim().min(2, "Dê um nome à turma.").max(60), serie: z.enum(SERIES) }).parse(dados);
+    const turma = await db.turma.findUniqueOrThrow({ where: { id: turmaId }, include: { matriculas: { include: { aluno: true } } } });
+    const duplicada = await db.turma.findFirst({
+      where: { escolaId: turma.escolaId, nome: d.nome, ano: turma.ano, semestre: turma.semestre, id: { not: turmaId } },
+    });
+    if (duplicada) return { ok: false, erro: `Já existe a turma ${d.nome} neste semestre.` };
+    const problema = turma.matriculas
+      .map((m) => ({ m, erros: validarHoras(d.serie, turma.semestre as Semestre, m.horas) }))
+      .find((x) => x.erros.length);
+    if (problema) return { ok: false, erro: `${problema.m.aluno.apelido}: ${problema.erros[0]}` };
+    await db.turma.update({ where: { id: turmaId }, data: d });
+    revalidatePath(`/coordenacao/turmas/${turmaId}`);
+    revalidatePath("/coordenacao");
+    return { ok: true };
   } catch (e) {
     return falha(e);
   }
