@@ -17,7 +17,7 @@ type Props = {
   paragrafosIniciais: string[];
   textos: TextosDoAluno;
   iaAtiva: boolean;
-  assinatura: string;
+  assinatura: string | null;
   contexto: ContextoChecagem;
   contagem: { C: number; D: number; I: number };
   notas: string[];
@@ -117,7 +117,9 @@ export default function Revisao(p: Props) {
     });
   }
 
-  if (!p.fichaPronta) {
+  // Sem texto e sem ficha completa não há o que mostrar; com texto (ex.: relatório antigo), mostra e confere,
+  // e só a aprovação espera a ficha.
+  if (!p.fichaPronta && !paragrafos) {
     return (
       <div className={`card ${s.vazio}`}>
         <h2>Primeiro, termine a ficha de {p.apelido}</h2>
@@ -221,7 +223,7 @@ export default function Revisao(p: Props) {
               <summary>Fecho padrão do módulo {p.textos.familia} <span>· texto fixo, igual para quem conclui este módulo</span></summary>
               <p>{p.textos.fecho}</p>
             </details>
-            <p className={s.assinatura}>{p.assinatura} – Teacher</p>
+            <p className={s.assinatura}>{p.assinatura ? `${p.assinatura} – Teacher` : "Assinatura da teacher da turma (ainda não definida)"}</p>
           </div>
         )}
       </section>
@@ -283,7 +285,7 @@ export default function Revisao(p: Props) {
                 <button
                   className="btn btn--primary btn--lg btn--block"
                   type="button"
-                  disabled={!paragrafos || pendencias.length > 0 || gerando || aprovando}
+                  disabled={!paragrafos || !p.fichaPronta || pendencias.length > 0 || gerando || aprovando}
                   onClick={aprovar}
                 >
                   {aprovando ? "Aprovando…" : "Aprovar avaliação"}
@@ -291,7 +293,9 @@ export default function Revisao(p: Props) {
                 <p className="muted small">
                   {!paragrafos
                     ? "Gere o rascunho para revisar."
-                    : pendencias.length > 0
+                    : !p.fichaPronta
+                      ? <>Para aprovar, complete a ficha: falta{p.faltam > 1 ? "m" : ""} {p.faltam} {p.faltam > 1 ? "itens" : "item"}. <a href={`${base}/${p.matriculaId}`} style={{ color: "var(--blue)", textDecoration: "underline" }}>Abrir a ficha</a></>
+                      : pendencias.length > 0
                       ? `Resolva ${pendencias.length === 1 ? "o alerta" : `os ${pendencias.length} alertas`} da conferência para aprovar.`
                       : "Depois de aprovada, a avaliação entra no relatório em PDF."}
                 </p>

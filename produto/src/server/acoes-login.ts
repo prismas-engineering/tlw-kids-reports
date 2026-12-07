@@ -25,7 +25,7 @@ export async function confirmarEntrada(form: FormData): Promise<void> {
   const usuarioId = token ? await consumirToken(token) : null;
   if (!usuarioId) redirect("/entrar?link=invalido");
   await iniciarSessao(usuarioId);
-  redirect("/turmas");
+  redirect("/");
 }
 
 export async function sair(): Promise<void> {

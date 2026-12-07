@@ -46,6 +46,22 @@ export default async function CoordenacaoPage() {
       <h1 className={s.titulo}>Coordenação</h1>
       <p className="muted">Cadastre as turmas e os alunos do semestre, as teachers e os textos padrão do relatório.</p>
 
+      <details className={`card ${s.como}`} open={Boolean(proximoPasso)}>
+        <summary>Como funciona</summary>
+        <ol className={s.comoPassos}>
+          <li><b>1</b><div><strong>Você cadastra a turma e os alunos</strong><span>Colando as linhas de uma planilha, uma vez por semestre.</span></div></li>
+          <li><b>2</b><div><strong>A teacher preenche a ficha de cada aluno</strong><span>BNCC, checklists e notas do semestre, pelo celular ou pelo computador.</span></div></li>
+          <li><b>3</b><div><strong>A teacher escreve e aprova a Avaliação Geral</strong><span>O texto começa pronto a partir da ficha, e o sistema confere nome, gênero, semestre e módulo antes de aprovar.</span></div></li>
+          <li><b>4</b><div><strong>Você baixa os relatórios e os certificados</strong><span>Em PDF, um a um ou a turma inteira de uma vez.</span></div></li>
+        </ol>
+        <p className={s.comoExemplos}>
+          Veja como fica o resultado:{" "}
+          <a href="/exemplos/relatorio-exemplo.pdf" target="_blank" rel="noopener">relatório de exemplo</a> e{" "}
+          <a href="/exemplos/certificado-exemplo.pdf" target="_blank" rel="noopener">certificado de exemplo</a>
+          <span className="muted"> (aluna fictícia)</span>.
+        </p>
+      </details>
+
       {proximoPasso ? (
         <section className={`card ${s.passos}`} aria-label="Primeiros passos">
           <div className={s.passosHead}>
@@ -76,7 +92,7 @@ export default async function CoordenacaoPage() {
         <div className={`card ${s.bloco}`}>
           <h2>Turmas</h2>
           <p className="muted small">{turmas.length} cadastradas. Crie a turma do semestre e importe os alunos de uma planilha.</p>
-          <div className={s.acoes}><Link className="btn btn--primary" href="/coordenacao/turmas/nova">Nova turma</Link></div>
+          <div className={s.acoes}><Link className={`btn ${proximoPasso ? "" : "btn--primary"}`} href="/coordenacao/turmas/nova">Nova turma</Link></div>
         </div>
         <div className={`card ${s.bloco}`}>
           <h2>Alunos</h2>
@@ -96,7 +112,12 @@ export default async function CoordenacaoPage() {
       </div>
 
       <section className="card" style={{ marginBottom: 20 }}>
-        <div className="card__head"><h2>Todas as turmas</h2></div>
+        <div className="card__head">
+          <h2>Todas as turmas</h2>
+          {turmas.some((t) => t.ano < proximo.ano || (t.ano === proximo.ano && t.semestre < proximo.semestre)) && (
+            <span className="muted small">As turmas de semestres anteriores guardam o histórico: as marcações delas aparecem como referência no semestre seguinte.</span>
+          )}
+        </div>
         {turmas.length === 0 ? (
           <p className="muted" style={{ padding: "16px 20px", margin: 0 }}>Nenhuma turma ainda.</p>
         ) : (

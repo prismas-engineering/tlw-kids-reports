@@ -40,7 +40,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang="pt-BR" className={`${barlow.variable} ${barlowCond.variable}`}>
       <body>
         <header className="topbar">
-          <Link className="topbar__brand" href="/turmas">
+          <Link className="topbar__brand" href="/">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/img/logo_topo.jpg" alt="TLW – The Learning Way" />
             <span>Kids Reports</span>

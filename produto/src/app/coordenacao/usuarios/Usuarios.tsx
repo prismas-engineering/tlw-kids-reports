@@ -10,7 +10,7 @@ type U = { id: string; email: string; nome: string; assinatura: string | null; p
 export default function Usuarios({ euId, usuarios }: { euId: string; usuarios: U[] }) {
   const router = useRouter();
   const [pendente, start] = useTransition();
-  const [estado, enviar, enviando] = useActionState<Resultado | null, FormData>(async (_, f) => {
+  const [estado, enviar, enviando] = useActionState<Resultado<{ convite: "enviado" | "falhou" | "nao" }> | null, FormData>(async (_, f) => {
     const r = await salvarUsuario(f);
     if (r.ok) router.refresh();
     return r;
@@ -41,7 +41,11 @@ export default function Usuarios({ euId, usuarios }: { euId: string; usuarios: U
           </div>
           <div className={s.acoes}>
             <button className="btn btn--primary" disabled={enviando}>{enviando ? "Salvando…" : "Salvar usuário"}</button>
-            {estado?.ok && <p className={s.ok}>Salvo. A pessoa já pode pedir o link de acesso.</p>}
+            {estado?.ok && estado.convite === "enviado" && <p className={s.ok}>Salvo. Enviamos um e-mail com as instruções de acesso.</p>}
+            {estado?.ok && estado.convite === "nao" && <p className={s.ok}>Salvo.</p>}
+            {estado?.ok && estado.convite === "falhou" && (
+              <p className={s.erro}>Salvo, mas o e-mail de convite não foi enviado. Avise a pessoa para entrar pelo endereço do sistema com este e-mail.</p>
+            )}
             {estado && !estado.ok && <p className={s.erro}>{estado.erro}</p>}
           </div>
         </form>

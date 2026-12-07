@@ -61,7 +61,7 @@ export default async function AvaliacaoPage({ params }: { params: Promise<{ turm
         paragrafosIniciais={matricula.avaliacaoParagrafos}
         textos={textos}
         iaAtiva={iaAtiva()}
-        assinatura={matricula.turma.teacher?.assinatura ?? matricula.turma.teacher?.nome ?? "Teacher"}
+        assinatura={matricula.turma.teacher?.assinatura ?? matricula.turma.teacher?.nome ?? null}
         contexto={contextoChecagem(dados, textos.familia)}
         contagem={contagem}
         notas={matricula.notas}

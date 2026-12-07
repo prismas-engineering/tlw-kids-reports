@@ -4,7 +4,7 @@ import FormEntrar from "./FormEntrar";
 import s from "./entrar.module.css";
 
 export default async function EntrarPage({ searchParams }: { searchParams: Promise<{ link?: string }> }) {
-  if (await usuarioAtual()) redirect("/turmas");
+  if (await usuarioAtual()) redirect("/");
   const { link } = await searchParams;
   return (
     <main className={s.wrap}>

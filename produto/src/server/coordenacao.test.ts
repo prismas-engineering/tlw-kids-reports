@@ -132,6 +132,16 @@ describe("coordenação", () => {
     expect(await db.turma.findUniqueOrThrow({ where: { id: turmaAtualId } })).toMatchObject({ nome: "Pré 1 Azul", serie: "PRE_2" });
   });
 
+  it("cadastrar alguém novo manda o convite com as instruções de acesso; atualizar não manda de novo", async () => {
+    const espiao = vi.spyOn(console, "info").mockImplementation(() => {});
+    const r = await acoes.salvarUsuario(form({ email: "nova@exemplo.com", nome: "Teacher Nova", papel: "TEACHER" }));
+    expect(r.ok && r.convite).toBe("enviado");
+    expect(espiao.mock.calls.map((x) => String(x[0])).join()).toMatch(/Seu acesso aos Kids Reports[\s\S]*\/entrar/);
+    const r2 = await acoes.salvarUsuario(form({ email: "nova@exemplo.com", nome: "Teacher Nova", assinatura: "Ms. Nova", papel: "TEACHER" }));
+    expect(r2.ok && r2.convite).toBe("nao");
+    espiao.mockRestore();
+  });
+
   it("a teacher edita o conteúdo da própria turma", async () => {
     logarComo(ana);
     const r = await acoes.salvarConteudoTurma(turmaAtualId, { temas: ["Farm animals", " "], acoes: ["Feeding"], resumoSemestre: "Histórias da fazenda." });

@@ -45,7 +45,17 @@ export default function BaixarPdfs({ turmaId, turmaNome, alunos }: { turmaId: st
   }
 
   if (alunos.length === 0) {
-    return <div className="card" style={{ padding: 24 }}>Nenhuma avaliação aprovada ainda.</div>;
+    return (
+      <div className="card" style={{ padding: 24, display: "flex", flexDirection: "column", gap: 8 }}>
+        <strong style={{ fontWeight: 600 }}>Nenhuma avaliação aprovada ainda.</strong>
+        <p className="muted" style={{ margin: 0 }}>
+          O relatório e o certificado de cada aluno aparecem aqui assim que a Avaliação Geral dele for aprovada.
+          Enquanto isso, veja como fica o resultado:{" "}
+          <a href="/exemplos/relatorio-exemplo.pdf" target="_blank" rel="noopener" style={{ color: "var(--blue)", textDecoration: "underline" }}>relatório de exemplo</a> e{" "}
+          <a href="/exemplos/certificado-exemplo.pdf" target="_blank" rel="noopener" style={{ color: "var(--blue)", textDecoration: "underline" }}>certificado de exemplo</a> (aluna fictícia).
+        </p>
+      </div>
+    );
   }
 
   return (

@@ -251,7 +251,7 @@ export function htmlCertificado(d: DadosRelatorio): string {
     <div class="csm">${d.modulo}<sup>${d.ordinal.slice(-2)}</sup> semester<br>${d.mes.en} / ${d.ano}</div>
   </div>
   <div class="ab as" style="left:250px">${esc(d.coordenacao)}<br>TLW – The Learning Way</div>
-  <div class="ab as" style="right:250px">${esc(d.teacher)}<br>Teacher</div>
+  <div class="ab as" style="right:250px">${d.teacher ? `${esc(d.teacher)}<br>` : "<br>"}Teacher</div>
   <img class="ab mas ${d.mascote}" src="${asset(`${d.mascote}.png`)}"><img class="ab ccb" src="${asset(`c${d.modulo}.png`)}">
 </div></div></body></html>`;
 }

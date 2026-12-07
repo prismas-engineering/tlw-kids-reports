@@ -102,7 +102,7 @@ export async function carregarDadosRelatorio(usuario: Usuario, matriculaId: stri
       semestre,
       ano: m.turma.ano,
       mes: mesDeEntrega(semestre),
-      teacher: m.turma.teacher?.assinatura ?? m.turma.teacher?.nome ?? "Teacher",
+      teacher: m.turma.teacher?.assinatura ?? m.turma.teacher?.nome ?? "",
       coordenacao: textosPadrao["assinatura.coordenacao"] ?? "Daniel Adour",
       mascote: MASCOTE[m.turma.escola.mascote],
       faixa,

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "./db";
 import { registrarErro } from "./log";
+import { enviarEmail } from "./email";
 import { NaoAutorizado, usuarioDaAcao } from "./sessao";
 import { normalizarEmail } from "./login";
 import { filtroTurmas } from "./dados";
@@ -227,6 +228,29 @@ export async function salvarConteudoTurma(
 
 // ---------- Usuários ----------
 
+function textoConvite(nome: string, quem: string, papel: "COORDENACAO" | "TEACHER") {
+  const url = (process.env.APP_URL ?? "").replace(/\/$/, "");
+  const papelTexto =
+    papel === "TEACHER"
+      ? "Lá você encontra as suas turmas e preenche a ficha de cada aluno; o texto da Avaliação Geral começa pronto a partir da ficha, e você revisa e aprova."
+      : "Lá você cadastra turmas, alunos e teachers e baixa os relatórios e certificados.";
+  return {
+    assunto: "Seu acesso aos Kids Reports da TLW",
+    texto: `Olá, ${nome}!
+
+${quem} cadastrou você nos Kids Reports da TLW, o sistema dos relatórios semestrais e dos certificados dos alunos.
+
+Para entrar:
+1. Abra ${url}/entrar
+2. Digite este e-mail
+3. Clique no link que chega na sua caixa de entrada (não tem senha)
+
+${papelTexto}
+
+Funciona no celular e no computador.`,
+  };
+}
+
 async function outraCoordenacaoAtiva(exceto: string): Promise<boolean> {
   return (await db.usuario.count({ where: { papel: "COORDENACAO", ativo: true, id: { not: exceto } } })) > 0;
 }
@@ -238,9 +262,9 @@ const usuarioSchema = z.object({
   papel: z.enum(["COORDENACAO", "TEACHER"]),
 });
 
-export async function salvarUsuario(form: FormData): Promise<Resultado> {
+export async function salvarUsuario(form: FormData): Promise<Resultado<{ convite: "enviado" | "falhou" | "nao" }>> {
   try {
-    await exigirCoordenacao();
+    const eu = await exigirCoordenacao();
     const d = usuarioSchema.parse(Object.fromEntries(form));
     const atual = await db.usuario.findUnique({ where: { email: d.email } });
     if (atual?.papel === "COORDENACAO" && d.papel !== "COORDENACAO" && !(await outraCoordenacaoAtiva(atual.id))) {
@@ -248,7 +272,15 @@ export async function salvarUsuario(form: FormData): Promise<Resultado> {
     }
     await db.usuario.upsert({ where: { email: d.email }, create: d, update: { nome: d.nome, assinatura: d.assinatura, papel: d.papel, ativo: true } });
     revalidatePath("/coordenacao/usuarios");
-    return { ok: true };
+    if (atual?.ativo) return { ok: true, convite: "nao" };
+    // Pessoa nova (ou reativada): manda as instruções de acesso, para a coordenação não precisar explicar.
+    try {
+      await enviarEmail({ para: d.email, ...textoConvite(d.nome, eu.nome, d.papel) });
+      return { ok: true, convite: "enviado" };
+    } catch (e) {
+      registrarErro("convite", e);
+      return { ok: true, convite: "falhou" };
+    }
   } catch (e) {
     return falha(e);
   }
