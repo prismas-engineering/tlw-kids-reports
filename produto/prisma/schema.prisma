@@ -114,7 +114,8 @@ model Aluno {
   nome       String
   /// Como a criança é chamada no texto, ex.: "Lucas".
   apelido    String
-  genero     Genero
+  /// Pode ficar em branco (ex.: alunos importados da planilha antiga); é exigido antes da Avaliação Geral.
+  genero     Genero?
   nascimento DateTime?
   matriculas Matricula[]
   criadoEm   DateTime    @default(now())

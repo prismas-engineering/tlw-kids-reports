@@ -6,7 +6,7 @@ export type DadosCabecalho = {
   turmaNome: string;
   matriculaId: string;
   nome: string;
-  genero: "F" | "M";
+  genero: "F" | "M" | null;
   horas: number;
   navegacao: {
     posicao: number;
@@ -42,7 +42,7 @@ export default function CabecalhoAluno({ dados, etapa }: { dados: DadosCabecalho
         <div>
           <h1>{nome}</h1>
           <p className="muted">
-            {genero === "F" ? "Menina" : "Menino"} · {horas} horas · conclui o módulo {modulo} ({nomeDoCubo(modulo)})
+            {genero === "F" ? "Menina" : genero === "M" ? "Menino" : "Gênero não informado"} · {horas} horas · conclui o módulo {modulo} ({nomeDoCubo(modulo)})
           </p>
         </div>
         <ol className={s.etapas} aria-label="Etapas do relatório">

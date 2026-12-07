@@ -19,6 +19,7 @@ async function carregarPermitido(matriculaId: string) {
   const usuario = await usuarioDaAcao();
   const dados = await carregarAvaliacao(usuario, matriculaId);
   if (!dados) throw new NaoAutorizado("Aluno não encontrado.");
+  if (dados.semGenero) throw new NaoAutorizado("Informe o gênero do aluno (Coordenação → Alunos) antes da Avaliação Geral.");
   return { usuario, dados };
 }
 
@@ -36,7 +37,7 @@ export async function gerarRascunhoAvaliacao(matriculaId: string): Promise<Resul
     const { matricula } = dados;
     const entrada = montarEntrada({
       faixa: dados.faixa,
-      genero: matricula.aluno.genero,
+      genero: dados.genero,
       serie: matricula.turma.serie,
       ano: matricula.turma.ano,
       semestre: matricula.turma.semestre,

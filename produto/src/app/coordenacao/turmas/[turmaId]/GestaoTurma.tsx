@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { definirTeacher, importarAlunosNaTurma, removerMatricula, type PreviaImportacao } from "@/server/acoes-coordenacao";
 import s from "../../coord.module.css";
 
-type Aluno = { matriculaId: string; nome: string; apelido: string; genero: "F" | "M"; horas: number; removivel: boolean };
+type Aluno = { matriculaId: string; nome: string; apelido: string; genero: "F" | "M" | null; horas: number; removivel: boolean };
 
 const SITUACAO = { novo: "Novo aluno", "ja-cadastrado": "Já cadastrado: confira se é a mesma criança (o histórico continua)", "ja-na-turma": "Já está na turma" };
 
@@ -124,7 +124,7 @@ export default function GestaoTurma(p: { turmaId: string; teacherId: string | nu
             <tbody>
               {p.alunos.map((a) => (
                 <tr key={a.matriculaId}>
-                  <td>{a.nome}</td><td>{a.apelido}</td><td>{a.genero === "F" ? "Menina" : "Menino"}</td><td>{a.horas}</td>
+                  <td>{a.nome}</td><td>{a.apelido}</td><td>{a.genero === "F" ? "Menina" : a.genero === "M" ? "Menino" : "—"}</td><td>{a.horas}</td>
                   <td style={{ textAlign: "right" }}>
                     {a.removivel ? (
                       <button className="btn btn--ghost btn--sm" type="button" disabled={pendente} onClick={() => rodar(() => removerMatricula(a.matriculaId), `${a.apelido} saiu da turma.`)}>

@@ -100,7 +100,7 @@ export async function importarAlunosNaTurma(
     const cadastrados = await db.aluno.findMany({
       where: { escolaId: turma.escolaId },
       select: {
-        id: true, nome: true,
+        id: true, nome: true, genero: true,
         matriculas: { where: { turma: { ano: turma.ano, semestre: turma.semestre } }, select: { turmaId: true, turma: { select: { nome: true } } } },
       },
     });
@@ -122,8 +122,12 @@ export async function importarAlunosNaTurma(
     await db.$transaction(async (tx) => {
       for (const a of previa.alunos) {
         if (a.situacao === "ja-na-turma") continue;
+        const existente = porNome.get(a.nome.toLowerCase());
+        if (existente && !existente.genero) {
+          await tx.aluno.update({ where: { id: existente.id }, data: { genero: a.genero } });
+        }
         const alunoId =
-          porNome.get(a.nome.toLowerCase())?.id ??
+          existente?.id ??
           (await tx.aluno.create({ data: { escolaId: turma.escolaId, nome: a.nome, apelido: a.apelido, genero: a.genero } })).id;
         await tx.matricula.create({ data: { alunoId, turmaId, horas: a.horas } });
         importados++;
@@ -146,6 +150,26 @@ export async function removerMatricula(matriculaId: string): Promise<Resultado> 
     }
     await db.matricula.delete({ where: { id: matriculaId } });
     revalidatePath(`/coordenacao/turmas/${m.turmaId}`);
+    return { ok: true };
+  } catch (e) {
+    return falha(e);
+  }
+}
+
+// ---------- Alunos ----------
+
+const alunoSchema = z.object({
+  nome: z.string().trim().min(3, "Informe o nome completo.").max(120),
+  apelido: z.string().trim().min(1, "Informe como a criança é chamada.").max(60),
+  genero: z.enum(["F", "M"]).nullable(),
+});
+
+export async function atualizarAluno(alunoId: string, dados: { nome: string; apelido: string; genero: "F" | "M" | null }): Promise<Resultado> {
+  try {
+    await exigirCoordenacao();
+    const d = alunoSchema.parse(dados);
+    await db.aluno.update({ where: { id: alunoId }, data: d });
+    revalidatePath("/coordenacao/alunos");
     return { ok: true };
   } catch (e) {
     return falha(e);

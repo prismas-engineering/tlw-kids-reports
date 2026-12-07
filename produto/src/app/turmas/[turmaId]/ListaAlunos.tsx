@@ -9,7 +9,7 @@ export type LinhaAluno = {
   matriculaId: string;
   nome: string;
   apelido: string;
-  genero: "F" | "M";
+  genero: "F" | "M" | null;
   horas: number;
   progresso: ProgressoFicha;
   avaliacao: "NAO_INICIADA" | "RASCUNHO" | "APROVADA";
@@ -78,7 +78,7 @@ export default function ListaAlunos({ turmaId, linhas }: { turmaId: string; linh
                       <span>
                         <strong>{a.nome}</strong>
                         <br />
-                        <span className="muted small">{a.genero === "F" ? "Menina" : "Menino"} · {a.horas} horas</span>
+                        <span className="muted small">{a.genero === "F" ? "Menina" : a.genero === "M" ? "Menino" : "Gênero não informado"} · {a.horas} horas</span>
                       </span>
                     </a>
                   </td>

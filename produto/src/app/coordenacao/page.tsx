@@ -28,6 +28,11 @@ export default async function CoordenacaoPage() {
           <div className={s.acoes}><Link className="btn btn--primary" href="/coordenacao/turmas/nova">Nova turma</Link></div>
         </div>
         <div className={`card ${s.bloco}`}>
+          <h2>Alunos</h2>
+          <p className="muted small">Todos os alunos da escola. Complete o gênero e o apelido de quem veio da planilha antiga.</p>
+          <div className={s.acoes}><Link className="btn" href="/coordenacao/alunos">Ver alunos</Link></div>
+        </div>
+        <div className={`card ${s.bloco}`}>
           <h2>Usuários</h2>
           <p className="muted small">{usuarios} com acesso. As teachers entram com um link enviado por e-mail.</p>
           <div className={s.acoes}><Link className="btn" href="/coordenacao/usuarios">Gerenciar usuários</Link></div>

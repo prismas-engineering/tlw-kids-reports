@@ -55,6 +55,10 @@ export async function carregarDadosRelatorio(usuario: Usuario, matriculaId: stri
   if (m.avaliacaoStatus !== "APROVADA") {
     return { ok: false, status: 409, erro: "O relatório só pode ser gerado depois que a Avaliação Geral for aprovada." };
   }
+  const genero = m.aluno.genero;
+  if (!genero) {
+    return { ok: false, status: 409, erro: "Informe o gênero do aluno (Coordenação → Alunos) antes de gerar o relatório." };
+  }
   const faixaAtual = faixaDaSerie(m.turma.serie as Serie);
   const progresso = progressoFicha(
     faixaAtual,
@@ -89,7 +93,7 @@ export async function carregarDadosRelatorio(usuario: Usuario, matriculaId: stri
   return {
     ok: true,
     dados: {
-      aluno: { nome: m.aluno.nome, apelido: m.aluno.apelido, genero: m.aluno.genero },
+      aluno: { nome: m.aluno.nome, apelido: m.aluno.apelido, genero },
       horas: m.horas,
       modulo,
       familia: familiaDoModulo(modulo),
@@ -107,7 +111,7 @@ export async function carregarDadosRelatorio(usuario: Usuario, matriculaId: stri
       respostas: Object.fromEntries(m.respostas.map((r) => [r.chave, { marcado: r.marcado, opcoes: r.opcoes }])),
       temas: m.turma.temas,
       acoes: m.turma.acoes,
-      textos: textosDoAluno(textosPadrao, m.aluno, m.horas),
+      textos: textosDoAluno(textosPadrao, { apelido: m.aluno.apelido, genero }, m.horas),
       paragrafos: m.avaliacaoParagrafos,
       grafico: {
         curvas: curvasDoGrafico({ pontoAtual: pontoAtual(serie, semestre), horas: m.horas, aproveitamentos: aproveitamentos.valores }),

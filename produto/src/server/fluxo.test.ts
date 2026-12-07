@@ -200,6 +200,14 @@ describe("Avaliação Geral", () => {
     expect(salvo.ok && salvo.progresso.completa).toBe(true);
   });
 
+  it("sem gênero informado não gera nem aprova a avaliação", async () => {
+    const m = await matriculaDe("Lucas");
+    await db.aluno.update({ where: { id: m.alunoId }, data: { genero: null } });
+    const r = await acoesAvaliacao.gerarRascunhoAvaliacao(m.id);
+    expect(!r.ok && r.erro).toMatch(/gênero/);
+    expect((await acoesAvaliacao.aprovarAvaliacao(m.id, ["Lucas está atento."])).ok).toBe(false);
+  });
+
   it("outra teacher não aprova", async () => {
     const m = await matriculaDe("Lucas");
     logarComo(bia);

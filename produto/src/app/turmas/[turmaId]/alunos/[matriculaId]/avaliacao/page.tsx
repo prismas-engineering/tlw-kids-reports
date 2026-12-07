@@ -11,7 +11,30 @@ export default async function AvaliacaoPage({ params }: { params: Promise<{ turm
   const usuario = await exigirUsuario();
   const dados = await carregarAvaliacao(usuario, matriculaId);
   if (!dados || dados.matricula.turmaId !== turmaId) notFound();
-  const { matricula, navegacao, textos, progresso } = dados;
+  const { matricula, navegacao } = dados;
+  const cabecalho = {
+    turmaId, turmaNome: matricula.turma.nome, matriculaId, nome: matricula.aluno.nome,
+    genero: matricula.aluno.genero, horas: matricula.horas, navegacao,
+  };
+  if (dados.semGenero) {
+    return (
+      <main className="page">
+        <CabecalhoAluno etapa="avaliacao" dados={cabecalho} />
+        <div className="card" style={{ padding: 24, display: "flex", flexDirection: "column", gap: 12, alignItems: "flex-start" }}>
+          <h2 style={{ fontSize: 18 }}>Falta informar o gênero de {matricula.aluno.apelido}</h2>
+          <p className="muted" style={{ margin: 0 }}>
+            O gênero define a concordância do texto (o aluno / a aluna) e é conferido antes da aprovação.
+          </p>
+          {usuario.papel === "COORDENACAO" ? (
+            <a className="btn btn--primary" href="/coordenacao/alunos">Informar em Coordenação → Alunos</a>
+          ) : (
+            <p style={{ margin: 0 }}>Peça à coordenação para completar o cadastro do aluno.</p>
+          )}
+        </div>
+      </main>
+    );
+  }
+  const { textos, progresso } = dados;
 
   // Próximo aluno da turma com avaliação ainda não aprovada.
   const proximos = await db.matricula.findMany({
@@ -26,18 +49,12 @@ export default async function AvaliacaoPage({ params }: { params: Promise<{ turm
 
   return (
     <main className="page">
-      <CabecalhoAluno
-        etapa="avaliacao"
-        dados={{
-          turmaId, turmaNome: matricula.turma.nome, matriculaId, nome: matricula.aluno.nome,
-          genero: matricula.aluno.genero, horas: matricula.horas, navegacao,
-        }}
-      />
+      <CabecalhoAluno etapa="avaliacao" dados={cabecalho} />
       <Revisao
         matriculaId={matriculaId}
         turmaId={turmaId}
         apelido={matricula.aluno.apelido}
-        genero={matricula.aluno.genero}
+        genero={dados.genero}
         fichaPronta={progresso.completa}
         faltam={progresso.faltam}
         statusInicial={matricula.avaliacaoStatus}

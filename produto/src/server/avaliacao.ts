@@ -36,6 +36,9 @@ export async function carregarAvaliacao(usuario: Usuario, matriculaId: string) {
   const ficha = await carregarFicha(usuario, matriculaId);
   if (!ficha) return null;
   const { matricula } = ficha;
+  const genero = matricula.aluno.genero;
+  // Sem gênero não há como escrever nem conferir o texto: a tela pede para informar antes.
+  if (!genero) return { ...ficha, semGenero: true as const };
   const [textos, pessoas, ultimo] = await Promise.all([
     carregarTextos(),
     pessoasDaTurma(matricula.turmaId, matricula.alunoId),
@@ -43,21 +46,23 @@ export async function carregarAvaliacao(usuario: Usuario, matriculaId: string) {
   ]);
   return {
     ...ficha,
+    semGenero: false as const,
+    genero,
     pessoas,
-    textos: textosDoAluno(textos, matricula.aluno, matricula.horas),
+    textos: textosDoAluno(textos, { apelido: matricula.aluno.apelido, genero }, matricula.horas),
     ultimoRascunho: ultimo,
   };
 }
 
 export function contextoChecagem(
-  dados: { pessoas: PessoasDaTurma; matricula: { aluno: { nome: string; apelido: string; genero: "F" | "M" }; turma: { ano: number; semestre: number } } },
+  dados: { pessoas: PessoasDaTurma; genero: "F" | "M"; matricula: { aluno: { nome: string; apelido: string }; turma: { ano: number; semestre: number } } },
   familia: string,
 ) {
   const { aluno, turma } = dados.matricula;
   return {
     nome: aluno.nome,
     apelido: aluno.apelido,
-    genero: aluno.genero,
+    genero: dados.genero,
     semestre: turma.semestre as Semestre,
     ano: turma.ano,
     familiaModulo: familia,

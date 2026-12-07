@@ -108,6 +108,23 @@ describe("coordenação", () => {
     expect(r).toEqual({ ok: false, erro: "Teacher não encontrada." });
   });
 
+  it("completa o cadastro de um aluno sem gênero e a importação também completa", async () => {
+    const semGenero = await db.aluno.create({ data: { escolaId: (await db.escola.findFirstOrThrow()).id, nome: "Nina Rocha Alves", apelido: "Nina" } });
+    expect((await acoes.atualizarAluno(semGenero.id, { nome: "Nina Rocha Alves", apelido: "Ninoca", genero: "F" })).ok).toBe(true);
+    expect(await db.aluno.findUniqueOrThrow({ where: { id: semGenero.id } })).toMatchObject({ apelido: "Ninoca", genero: "F" });
+
+    const outro = await db.aluno.create({ data: { escolaId: semGenero.escolaId, nome: "Caio Lima Souza", apelido: "Caio" } });
+    const r = await acoes.criarTurma(form({ nome: "Pré 2 D", serie: "PRE_2", ano: "2027", semestre: "1" }));
+    await acoes.importarAlunosNaTurma(r.ok ? r.turmaId : "", "Caio Lima Souza;M;300", true);
+    expect((await db.aluno.findUniqueOrThrow({ where: { id: outro.id } })).genero).toBe("M");
+  });
+
+  it("teacher não edita cadastro de aluno", async () => {
+    logarComo(ana);
+    const a = await db.aluno.findFirstOrThrow();
+    expect((await acoes.atualizarAluno(a.id, { nome: a.nome, apelido: "X", genero: null })).ok).toBe(false);
+  });
+
   it("a teacher edita o conteúdo da própria turma", async () => {
     logarComo(ana);
     const r = await acoes.salvarConteudoTurma(turmaAtualId, { temas: ["Farm animals", " "], acoes: ["Feeding"], resumoSemestre: "Histórias da fazenda." });

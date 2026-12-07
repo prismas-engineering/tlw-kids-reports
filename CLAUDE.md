@@ -90,7 +90,9 @@ O diagnóstico completo, a proposta de produto e o MVP estão em **`docs/diagnos
    - Prints dos certificados atuais.
    - As imagens extraídas do .docx: os 10 cubos, o carimbo e os logos.
 
-> ⚠️ `referencias/` contém dados reais de crianças (nomes e avaliações). O repositório deve ser **privado**, e esses dados nunca podem ir para ambientes públicos, seeds, protótipos ou deploys. Use sempre dados fictícios.
+> ⚠️ `referencias/` contém dados reais de crianças (nomes e avaliações). O repositório deve ser **privado**, e esses dados nunca podem ir para ambientes públicos, seeds de desenvolvimento, testes ou protótipos. Use sempre dados fictícios nesses casos.
+>
+> **Exceção decidida pelo William (dez/2026):** a produção (Railway, protegida por login) recebeu uma carga única dos dados reais, para o Daniel ver o sistema com os próprios alunos: os 79 alunos da planilha antiga (só o nome; gênero em branco) e as 3 turmas e 5 matrículas dos relatórios (horas, Avaliação Geral como rascunho e os checklists que eram tabela). A carga roda por `produto/prisma/carga-real.ts` a partir de um `carga-real.json` gerado dos `referencias/`, que **nunca entra no Git** e é removido do deploy depois da carga. A turma do Gabriel (1º sem/2026) foi criada como "Pré 1 (série a confirmar)".
 
 ## Limitações conhecidas do protótipo
 
