@@ -51,10 +51,6 @@ Variáveis: `DATABASE_URL`, `SESSION_SECRET` (aleatório, 32+ caracteres), `APP_
 
 IA (opcional, desligada por decisão de custo): `ANTHROPIC_API_KEY` liga o rascunho por IA; `AI_MODEL` escolhe o modelo (padrão `claude-haiku-5-5`); `IA_ATIVA=false` desliga mesmo com a chave.
 
-Primeiro acesso da coordenação (uma vez):
-
-```bash
-railway run pnpm usuario:criar email@escola.com.br "Nome" COORDENACAO
-```
+Primeiro acesso da coordenação: defina `COORDENACAO_INICIAL_EMAIL` e `COORDENACAO_INICIAL_NOME` no serviço. Ao subir, o container cria esse usuário se o e-mail ainda não existir (nunca altera quem já existe). Os demais usuários são cadastrados pela tela da coordenação.
 
 > Nunca use dados de `../referencias/` aqui: são de crianças reais. Seed e testes usam só dados fictícios.

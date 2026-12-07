@@ -12,7 +12,7 @@
     "db:seed": "tsx prisma/seed.ts",
     "postinstall": "prisma generate",
     "usuario:criar": "tsx prisma/criar-usuario.ts",
-    "start:prod": "prisma migrate deploy && next start"
+    "start:prod": "prisma migrate deploy && tsx prisma/coordenacao-inicial.ts && next start"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
