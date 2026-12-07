@@ -16,6 +16,7 @@ type Props = {
   statusInicial: "NAO_INICIADA" | "RASCUNHO" | "APROVADA";
   paragrafosIniciais: string[];
   textos: TextosDoAluno;
+  iaAtiva: boolean;
   assinatura: string;
   contexto: ContextoChecagem;
   contagem: { C: number; D: number; I: number };
@@ -90,6 +91,20 @@ export default function Revisao(p: Props) {
     });
   }
 
+  function escreverDoZero() {
+    const lista = comIds([""]);
+    setParagrafos(lista);
+    setAlertasIA([]);
+    agendarSalvar(lista);
+  }
+
+  function adicionarParagrafo() {
+    if (!paragrafos) return;
+    const lista = [...paragrafos, ...comIds([""])];
+    setParagrafos(lista);
+    agendarSalvar(lista);
+  }
+
   function aprovar() {
     if (!paragrafos) return;
     setErro(null);
@@ -127,7 +142,7 @@ export default function Revisao(p: Props) {
             </p>
           </div>
           <div className="topbar__spacer" />
-          {paragrafos && (
+          {paragrafos && p.iaAtiva && (
             <button className="btn btn--sm" type="button" onClick={gerar} disabled={gerando}>
               {gerando ? "Escrevendo…" : "Gerar outro rascunho"}
             </button>
@@ -143,18 +158,33 @@ export default function Revisao(p: Props) {
 
         {!paragrafos ? (
           <div className={s.gerar}>
-            <p>
-              O rascunho usa as marcações da BNCC, os checklists e {p.notas.length === 1 ? "a nota" : "as notas"} que você
-              registrou sobre {p.apelido}. A abertura e o fecho do módulo são os textos padrão da TLW.
-            </p>
+            {p.iaAtiva ? (
+              <p>
+                O rascunho usa as marcações da BNCC, os checklists e {p.notas.length === 1 ? "a nota" : "as notas"} que você
+                registrou sobre {p.apelido}. A abertura e o fecho do módulo são os textos padrão da TLW.
+              </p>
+            ) : (
+              <p>
+                Comece com um texto montado a partir da ficha de {p.apelido} (marcações da BNCC, atividades preferidas e as
+                suas notas) e complete com as suas palavras. Ou escreva do zero. A abertura e o fecho do módulo são os textos
+                padrão da TLW.
+              </p>
+            )}
             {p.notas.length === 0 && (
               <p className={s.dica}>
                 Dica: sem notas, o texto fica genérico. Vale voltar à ficha e registrar 2 ou 3 fatos do semestre.
               </p>
             )}
-            <button className="btn btn--primary btn--lg" type="button" onClick={gerar} disabled={gerando}>
-              {gerando ? "Escrevendo o rascunho…" : "Gerar rascunho da avaliação"}
-            </button>
+            <div className={s.botoesInicio}>
+              <button className="btn btn--primary btn--lg" type="button" onClick={gerar} disabled={gerando}>
+                {gerando
+                  ? p.iaAtiva ? "Escrevendo o rascunho…" : "Montando o texto…"
+                  : p.iaAtiva ? "Gerar rascunho com IA" : "Começar a partir da ficha"}
+              </button>
+              <button className="btn btn--lg" type="button" onClick={escreverDoZero} disabled={gerando}>
+                Escrever do zero
+              </button>
+            </div>
           </div>
         ) : (
           <div className={`${s.texto} ${gerando ? s.carregando : ""}`}>
@@ -183,6 +213,9 @@ export default function Revisao(p: Props) {
                   </div>
                 );
               })}
+              <button className={`btn btn--ghost btn--sm ${s.adicionar}`} type="button" onClick={adicionarParagrafo}>
+                + Adicionar parágrafo
+              </button>
             </div>
             <details className={s.fixo}>
               <summary>Fecho padrão do módulo {p.textos.familia} <span>· texto fixo, igual para quem conclui este módulo</span></summary>

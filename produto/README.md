@@ -3,7 +3,7 @@
 O produto descrito em `../docs/diagnostico-e-proposta.md`: um app Next.js só (App Router, TypeScript), Postgres com Prisma e PDF gerado no servidor com Playwright/Chromium.
 
 **O que faz:**
-- **Teacher:** abre a turma, preenche a ficha de cada aluno (BNCC I/D/C com a referência do semestre anterior, checklists, notas e aproveitamento, tudo com salvamento automático), gera o rascunho da Avaliação Geral pela IA, revisa com a conferência automática (nome, outros alunos, gênero, semestre e módulo) e aprova.
+- **Teacher:** abre a turma, preenche a ficha de cada aluno (BNCC I/D/C com a referência do semestre anterior, checklists, notas e aproveitamento, tudo com salvamento automático), começa a Avaliação Geral de um texto montado a partir da ficha (ou do zero, ou pela IA, se ligada), revisa com a conferência automática (nome, outros alunos, gênero, semestre e módulo) e aprova.
 - **Relatórios:** relatório completo (capa, gráfico, BNCC, checklists, Temas e Atividades e Avaliação Geral) e certificado em PDF vetorial, por aluno ou da turma inteira num ZIP.
 - **Coordenação:** cria turmas, importa alunos colando de uma planilha (com prévia), define a teacher, gerencia usuários, edita os textos padrão e o mascote do certificado.
 
@@ -20,7 +20,7 @@ pnpm db:seed              # turma fictícia "Pré 1 B" com 12 alunos
 pnpm dev
 ```
 
-Para entrar, use `ana@exemplo.com` (teacher) ou `coordenacao@exemplo.com` (coordenação). Sem `RESEND_API_KEY`, o link de acesso aparece no terminal do `pnpm dev`. Sem `ANTHROPIC_API_KEY`, o rascunho da avaliação é um texto de exemplo montado com os dados da ficha.
+Para entrar, use `ana@exemplo.com` (teacher) ou `coordenacao@exemplo.com` (coordenação). Sem `RESEND_API_KEY`, o link de acesso aparece no terminal do `pnpm dev`. Sem `ANTHROPIC_API_KEY`, a IA fica desligada: a avaliação começa de um texto montado a partir da ficha, sem custo.
 
 ## Testes
 
@@ -47,7 +47,9 @@ prisma/                       Schema, migrações, seed fictício e script de us
 
 Um serviço com o `Dockerfile` (imagem oficial do Playwright, que já traz o Chromium) e um Postgres. Ao subir, o container aplica as migrações (`prisma migrate deploy`) e inicia o app.
 
-Variáveis: `DATABASE_URL`, `SESSION_SECRET` (aleatório, 32+ caracteres), `APP_URL`, `RESEND_API_KEY`, `EMAIL_FROM`, `ANTHROPIC_API_KEY` e `AI_MODEL` (padrão `claude-haiku-5-5`). Em produção, o app recusa enviar o link de acesso sem `RESEND_API_KEY` e recusa gerar o rascunho sem `ANTHROPIC_API_KEY`.
+Variáveis: `DATABASE_URL`, `SESSION_SECRET` (aleatório, 32+ caracteres), `APP_URL`, `RESEND_API_KEY` e `EMAIL_FROM`. Em produção, o app recusa enviar o link de acesso sem `RESEND_API_KEY`.
+
+IA (opcional, desligada por decisão de custo): `ANTHROPIC_API_KEY` liga o rascunho por IA; `AI_MODEL` escolhe o modelo (padrão `claude-haiku-5-5`); `IA_ATIVA=false` desliga mesmo com a chave.
 
 Primeiro acesso da coordenação (uma vez):
 

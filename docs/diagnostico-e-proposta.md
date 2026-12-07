@@ -183,6 +183,8 @@ O histórico por `Matricula` é o que permite pré-preencher o semestre seguinte
 
 ### 4.3 IA do rascunho
 
+> **Em espera (06/12/2026):** por decisão de custo, a IA fica desligada. A teacher começa de um texto montado a partir da ficha, sem IA, ou do zero, e a conferência automática continua valendo. O que está abaixo vale quando a IA for ligada (basta a chave no Railway).
+
 - **Modelo:** começar pelo menor e mais barato, Claude Haiku 5.5 (`claude-haiku-5-5`), chamado pelo SDK oficial `@anthropic-ai/sdk` numa server action. O modelo fica na variável `AI_MODEL`. Se a qualidade não servir no teste com a teacher piloto, sobe para o Claude Sonnet 5.5 (`claude-sonnet-5-5`) sem mexer no código.
 - **Saída estruturada** (`output_config.format` com JSON Schema): `{ paragrafos: [{ assunto, texto }], alertas: [] }`. A ferramenta monta o texto final com a abertura e o fecho padrão, e a IA nunca escreve as partes fixas.
 - **Prompt:** guia de estilo da TLW e 3 a 5 avaliações aprovadas e anonimizadas como exemplo. Por aluno, entram só as marcações, as notas, o módulo, o gênero e o semestre.

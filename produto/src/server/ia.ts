@@ -2,25 +2,14 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
+import { modeloAPartirDaFicha, type EntradaRascunho, type SaidaRascunho } from "@/domain/modeloAvaliacao";
 
-/** O que a IA recebe: já anonimizado e reduzido ao mínimo necessário para escrever. */
-export type EntradaRascunho = {
-  genero: "menino" | "menina";
-  semestre: string; // ex.: "2º semestre de 2026"
-  serie: string; // ex.: "Pré 1"
-  modulo: string; // ex.: "módulo 4, verde claro"
-  bncc: { campo: string; consolidados: string[]; emDesenvolvimento: string[]; iniciados: string[]; evoluiram: string[] }[];
-  checklists: { lista: string; itens: string[] }[];
-  notas: string[];
-  aproveitamento: number | null;
-  resumoDaTurma: string;
-};
+export type { EntradaRascunho, SaidaRascunho } from "@/domain/modeloAvaliacao";
 
 const SaidaSchema = z.object({
   paragrafos: z.array(z.string()).describe("De 3 a 5 parágrafos sobre a criança, em português do Brasil."),
   alertas: z.array(z.string()).describe("Avisos para a teacher, ex.: poucas informações sobre algum aspecto."),
 });
-export type SaidaRascunho = z.infer<typeof SaidaSchema>;
 
 const INSTRUCOES = `Você ajuda as teachers da TLW – The Learning Way, uma escola de imersão em inglês na Educação Infantil, a escrever o rascunho da Avaliação Geral do Kids Report semestral. O relatório é lido pelos pais e responsáveis.
 
@@ -38,15 +27,20 @@ Regras:
 
 export class ErroIA extends Error {}
 
+/**
+ * A IA fica desligada até alguém decidir pagar por ela: basta configurar ANTHROPIC_API_KEY
+ * (e não ter IA_ATIVA=false). Desligada, o texto inicial é montado a partir da ficha, sem custo.
+ */
+export function iaAtiva(): boolean {
+  return Boolean(process.env.ANTHROPIC_API_KEY) && process.env.IA_ATIVA !== "false";
+}
+
 export function modeloConfigurado(): string {
-  return process.env.ANTHROPIC_API_KEY ? (process.env.AI_MODEL || "claude-haiku-5-5") : "exemplo-local";
+  return iaAtiva() ? (process.env.AI_MODEL || "claude-haiku-5-5") : "modelo-da-ficha";
 }
 
 export async function gerarRascunho(entrada: EntradaRascunho): Promise<SaidaRascunho> {
-  if (!process.env.ANTHROPIC_API_KEY) {
-    if (process.env.NODE_ENV === "production") throw new ErroIA("A IA não está configurada. Fale com a coordenação.");
-    return rascunhoDeExemplo(entrada);
-  }
+  if (!iaAtiva()) return modeloAPartirDaFicha(entrada);
   const client = new Anthropic();
   try {
     const resposta = await client.messages.parse({
@@ -69,17 +63,4 @@ export async function gerarRascunho(entrada: EntradaRascunho): Promise<SaidaRasc
     if (e instanceof Anthropic.APIError) throw new ErroIA(`A IA respondeu com erro (${e.status}). Tente de novo em instantes.`);
     throw e;
   }
-}
-
-/** Sem chave de API (desenvolvimento e testes): um rascunho simples, montado só com os dados recebidos. */
-function rascunhoDeExemplo(e: EntradaRascunho): SaidaRascunho {
-  const m = e.genero === "menino";
-  const consolidados = e.bncc.flatMap((c) => c.consolidados).length;
-  const evoluiram = e.bncc.flatMap((c) => c.evoluiram).length;
-  const paragrafos = [
-    `Neste ${e.semestre}, [ALUNO] participou das aulas e acompanhou a rotina em inglês. Das metas da BNCC acompanhadas, ${consolidados} já estão consolidadas${evoluiram ? ` e ${evoluiram} avançaram em relação ao semestre anterior` : ""}.`,
-    ...e.notas.slice(0, 3).map((n) => `Um destaque do período: ${n.charAt(0).toLowerCase()}${n.slice(1)}`),
-    `Seguiremos incentivando [ALUNO] a usar o que já sabe em novas situações, ${m ? "acompanhado" : "acompanhada"} de perto pelos teachers.`,
-  ];
-  return { paragrafos, alertas: ["Rascunho de exemplo: a IA não está configurada neste ambiente."] };
 }

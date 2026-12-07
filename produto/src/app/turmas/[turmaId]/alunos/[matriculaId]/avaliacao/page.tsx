@@ -3,6 +3,7 @@ import CabecalhoAluno from "@/components/CabecalhoAluno";
 import { exigirUsuario } from "@/server/sessao";
 import { carregarAvaliacao, contextoChecagem } from "@/server/avaliacao";
 import { db } from "@/server/db";
+import { iaAtiva } from "@/server/ia";
 import Revisao from "./Revisao";
 
 export default async function AvaliacaoPage({ params }: { params: Promise<{ turmaId: string; matriculaId: string }> }) {
@@ -42,6 +43,7 @@ export default async function AvaliacaoPage({ params }: { params: Promise<{ turm
         statusInicial={matricula.avaliacaoStatus}
         paragrafosIniciais={matricula.avaliacaoParagrafos}
         textos={textos}
+        iaAtiva={iaAtiva()}
         assinatura={matricula.turma.teacher?.assinatura ?? matricula.turma.teacher?.nome ?? "Teacher"}
         contexto={contextoChecagem(dados, textos.familia)}
         contagem={contagem}
